@@ -21,7 +21,7 @@ OUT = HERE.parent / "docs/assets"
 PAPER, SOFT, MINT, LINE = "#f3f6fb", "#b6c2da", "#8fd6e6", "#4b5f8c"
 DEEP = {"light": "#1b2947", "dark": "#22335a"}
 FACTS = (("51", "participants"), ("36", "designs"), ("5", "held-out folds"), ("4", "sampling rates"))
-FONTS = {k: TTFont(HERE / f"fonts/{v}.ttf") for k, v in dict(serif="SourceSerif4-Display", sans="SourceSans3-Regular", bold="SourceSans3-SemiBold").items()}
+FONTS = {k: TTFont(HERE / f"fonts/{v}.ttf") for k, v in dict(sans="LiberationSans-Regular", bold="LiberationSans-Bold").items()}
 
 
 class Canvas:
@@ -108,15 +108,15 @@ def traces(c, x, width, y, row, seconds, size, dots):
 
 def facts(c, x, y, step, size):
     for i, (big, small) in enumerate(FACTS):
-        c.text(x + step * i, y, big, size * 2, MINT, "serif")
+        c.text(x + step * i, y, big, size * 2, MINT, "bold")
         c.text(x + step * i, y + size * 1.5, small, size, SOFT)
 
 
 def banner(theme):
     c = Canvas(1280, 380, DEEP[theme], 8)
     c.text(63, 54, "Wearable sensing · TinyML", 18, MINT, "bold")
-    c.text(60, 142, "TinyStride", 92, PAPER, "serif", -1.4)
-    c.text(63, 192, "How little data does a wrist classifier need?", 30, PAPER, "serif")
+    c.text(59, 140, "TinyStride", 84, PAPER, "bold", -2.2)
+    c.text(63, 192, "How little data does a wrist classifier need?", 27, PAPER)
     facts(c, 63, 290, 142, 18)
     traces(c, 790, 430, 76, 76, 3, 18, 4.6)
     return c
@@ -124,10 +124,10 @@ def banner(theme):
 
 def social():
     c = Canvas(1280, 640, DEEP["light"])
-    c.text(80, 88, "TinyStride", 42, MINT, "serif")
+    c.text(80, 88, "TinyStride", 38, MINT, "bold")
     c.text(1200, 86, "Wearable sensing · TinyML", 26, SOFT, end=True)
-    c.text(76, 186, "How little data does", 88, PAPER, "serif", -1.4)
-    c.text(76, 282, "a wrist classifier need?", 88, PAPER, "serif", -1.4)
+    c.text(76, 186, "How little data does", 80, PAPER, "bold", -2)
+    c.text(76, 282, "a wrist classifier need?", 80, PAPER, "bold", -2)
     traces(c, 164, 1036, 342, 44, 6, 22, 4.4)
     facts(c, 80, 568, 300, 25)
     return c

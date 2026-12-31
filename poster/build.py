@@ -22,7 +22,7 @@ from .panels import FIXED, R, WIDTH, draw
 HERE = Path(__file__).resolve().parent
 W, H, M = 23.39, 33.11, 1.0
 NAVY, INK, SOFT, BLUE, LIT, PALE, RULE = "1B2947", "1F2A44", "56637D", "3C5488", "8FD6E6", "F1F4F9", "1F2A44"
-SANS, SERIF = "Arial", "Georgia"
+FONT = "Arial"
 
 
 def pp(v, n=2):
@@ -72,7 +72,7 @@ class Poster:
         b._element.remove(b._element.find(qn("p:style")))
         b.name = name
 
-    def text(self, x, y, w, h, paragraphs, size=20, color=INK, font=SANS, space=0, name="Text", line=1.06):
+    def text(self, x, y, w, h, paragraphs, size=20, color=INK, space=0, name="Text", line=1.06):
         """paragraphs: strings, or lists of (text, bold, color) runs."""
         b = self.s.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
         b.name = name
@@ -87,7 +87,7 @@ class Poster:
             for run in [(item, False, None)] if isinstance(item, str) else item:
                 r = q.add_run()
                 r.text = re.sub(r'(\d%?) (Hz|pp|s)\b', '\\1\u00a0\\2', run[0])
-                r.font.size, r.font.name, r.font.bold = Pt(size), font, run[1]
+                r.font.size, r.font.name, r.font.bold = Pt(size), FONT, run[1]
                 r.font.color.rgb = RGBColor.from_string(run[2] or color)
 
     def picture(self, path, x, y, w, alt):
@@ -106,7 +106,7 @@ def build():
         # header
         z.box(0, 0, W, 4.3, NAVY, "Header")
         z.text(M, 0.55, 9, 0.5, "WEARABLE SENSING  ·  TINYML", 20, LIT, name="Field")
-        z.text(M, 0.95, 14.2, 2.5, ["How little data does a", "wrist classifier need?"], 70, "FFFFFF", SERIF, name="Title", line=0.98)
+        z.text(M, 0.95, 14.2, 2.5, [[("How little data does a", True, None)], [("wrist classifier need?", True, None)]], 64, "FFFFFF", name="Title", line=1.0)
         z.text(M, 3.4, 14, 0.8, [[("Yilin Wang", True, "FFFFFF"), ("     Sampling rate, sensors and precision for activity recognition on 51 people", False, "C6D0E3")]], 23, name="Presenter")
         z.picture(img["motif"][0], 13.6, 0.55, 8.79, "Schematic motion trace sampled at 20, 10, 5 and 2 Hz.")
 
@@ -122,7 +122,7 @@ def build():
         for i, (big, small) in enumerate(stats):
             x = M + i * (w + 0.4)
             z.box(x, y, w, 0.03, RULE, "Key number rule")
-            z.text(x, y + 0.12, w, 0.85, big, 48, BLUE, SERIF, name="Key number")
+            z.text(x, y + 0.12, w, 0.85, [[(big, True, None)]], 44, BLUE, name="Key number")
             z.text(x, y + 0.98, w, 0.8, small, 19, SOFT, name="Key number note", line=1.0)
 
         # design strip
@@ -156,7 +156,7 @@ def build():
         ]
         y = 10.2
         for n, (key, title, xs, cw, caps) in enumerate(rows, 1):
-            z.text(M, y, WIDTH, 0.55, [[(f"{n}   ", True, BLUE), (title, True, None)]], 31, font=SERIF, name=f"Finding {n}")
+            z.text(M, y, WIDTH, 0.55, [[(f"{n}   ", True, BLUE), (title, True, None)]], 29, name=f"Finding {n}")
             h = img[key][1][1]
             up = 0.45 if key == "robustness" else 0  # its legend sits beside the title
             z.picture(img[key][0], M, y + 0.62 - up, WIDTH, f"Finding {n}. {title}.")
@@ -171,7 +171,7 @@ def build():
         white, pale = "FFFFFF", "C6D0E3"
         cols = [
             (M, 6.6, "Conclusions", "An accelerometer at 5 Hz with INT8 weights is a good starting point for these five activities. INT8 was nearly as stable as FP32. Add a gyroscope at 10 Hz when stairs matter. Test on many people and several watch angles."),
-            (M + 7.2, 6.3, "Limits", "One cohort of 51 people. Lower rates and disturbances were simulated. No equivalence margin was set. Intervals are not adjusted for multiple comparisons. Device energy was not measured."),
+            (M + 7.2, 6.3, "Limits", "One cohort of 51 people. Lower rates and disturbances were simulated. No equivalence margin was set. Intervals are not adjusted for multiple comparisons."),
             (M + 14.1, 4.75, "Data", "Weiss G. (2019). WISDM. UCI Machine Learning Repository. doi.org/10.24432/C5HK59\nReyes-Ortiz J. et al. (2013). UCI HAR. doi.org/10.24432/C54S4K"),
         ]
         for x, w, title, body in cols:

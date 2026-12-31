@@ -11,6 +11,12 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib import font_manager
+from pathlib import Path
+
+# Arial, or the bundled Liberation Sans, which has the same letter widths.
+for font in (Path(__file__).resolve().parent / "fonts").glob("*.ttf"):
+    font_manager.fontManager.addfont(font)
 
 INK, NAVY, RED, CYAN, GREY = "#1f2a44", "#3c5488", "#e64b35", "#2f9ebe", "#8e99ae"
 RULE, PALE = "#e4e8f0", "#eef2f8"
