@@ -55,6 +55,24 @@ def test_schematic_macs_match_the_network():
     assert 25 * 5 * 6 * 16 + 12 * 3 * 16 * 32 + 32 * 16 + 16 * 5 == cnn_macs(25, 6, 5) == 31024
 
 
+def test_shared_panels_plot_the_released_values():
+    from figures import panels as P
+    from figures.style import plt
+    drawn = lambda ax: np.sort(np.concatenate([np.asarray(line.get_ydata(), float).ravel() for line in ax.lines if line.get_marker() not in (None, "None", "")]))
+    fig, axes = plt.subplots(1, 4)
+    d = P.table("validation/designs").query("precision == 'INT8'")
+    P.rates(axes[0], d, "oof_f1", direct=False)
+    np.testing.assert_allclose(drawn(axes[0]), np.sort(100 * d.oof_f1))
+    P.tradeoff(axes[1])
+    np.testing.assert_allclose(drawn(axes[1]), np.sort(100 * P.table("extensions/gyroscope_tradeoff").f1))
+    P.windows(axes[2])
+    np.testing.assert_allclose(drawn(axes[2]), np.sort(100 * P.table("extensions/windows").query("precision == 'INT8'").f1))
+    P.gain_by_activity(axes[3])
+    a = P.table("extensions/gyroscope_activities")
+    np.testing.assert_allclose(drawn(axes[3]), np.sort(100 * a[a.rate_hz.isin([5, 10])].delta))
+    plt.close(fig)
+
+
 def test_local_links_resolve():
     import re
     for page in (ROOT / "docs").glob("*.html"):
