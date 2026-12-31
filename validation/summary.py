@@ -216,6 +216,16 @@ def clean_tables():
         ):
             classes.append(dict(design=name, activity=label, f1=score))
     write("activities", classes)
+    names = list(CFG["data"]["activities"].values())
+    write(
+        "confusion",
+        [
+            dict(design=name, true=t, predicted=p, windows=int(cm.sum((0, 1))[i, j]))
+            for name, cm in main.items()
+            for i, t in enumerate(names)
+            for j, p in enumerate(names)
+        ],
+    )
 
 
 if __name__ == "__main__":

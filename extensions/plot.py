@@ -6,11 +6,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from validation.plot import GREY, INK, ORANGE, STYLE, TEAL
+from figures.style import GREY, INDIGO as BLUE, INK, ORANGE, STYLE, TEAL
 from validation.protocol import ROOT
 from .protocol import OUT
 
-BLUE = "#4a5a8c"
 ABOVE = dict(loc="lower left", bbox_to_anchor=(-0.02, 1.0), borderaxespad=0.2,
              handletextpad=0.4, columnspacing=1.2)
 
@@ -116,7 +115,7 @@ def plot():
     with plt.rc_context(STYLE):
         figs = {"gyroscope": gyroscope(), "robustness": robustness()}
         for name, fig in figs.items():
-            fig.savefig(ROOT / f"docs/{name}.png", dpi=400)
+            fig.savefig(ROOT / f"docs/assets/{name}.png", dpi=400)
     return figs
 
 

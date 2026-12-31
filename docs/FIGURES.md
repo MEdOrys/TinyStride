@@ -52,14 +52,14 @@ Figures 1–10 come from the original single-split study. Figures 11–13 come f
 
 ## Five-fold studies
 
-![Five-fold validation](validation.png)
+![Five-fold validation](assets/validation.png)
 
 **11 · Unseen wearers.** Validation and test scores by fold, scores of 51 held-out participants, sampling-rate curves and activity scores. [Methods](../validation/README.md) · [Tables](../results/validation/)
 
-![Gyroscope](gyroscope.png)
+![Gyroscope](assets/gyroscope.png)
 
 **12 · Value of a gyroscope.** Paired gain by sampling rate and activity, and accuracy against computation. [Methods](../extensions/README.md#is-a-gyroscope-necessary) · [Tables](../results/extensions/)
 
-![Robustness](robustness.png)
+![Robustness](assets/robustness.png)
 
 **13 · Disturbed signals.** Macro F1 under simulated rotation, noise, offset, missing samples and timing error, and after retraining with other window lengths. [Methods](../extensions/README.md#how-robust-are-the-models) · [Tables](../results/extensions/)

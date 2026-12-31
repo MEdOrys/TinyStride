@@ -1,0 +1,58 @@
+# Study 1 · Single participant split
+
+[Project overview](../README.md) · [Interactive demo](https://medorys.github.io/TinyStride/) · [Technical report](../report/TinyStride_Technical_Report.pdf) · [All figures](FIGURES.md)
+
+**[Launch the interactive demo ↗](https://medorys.github.io/TinyStride/)** · Adjust the compute budget, compare 36 designs and export your results directly in the browser.
+
+**How much computation can a wrist classifier save while preserving recognition performance?** On five WISDM activities, a 5 Hz model using both sensors and INT8 weights required **75.3% fewer multiply–accumulates** per window than the 20 Hz FP32 reference. Its test macro F1 was **0.808**, compared with **0.802** for the reference.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/overview-dark.png">
+  <img src="assets/overview.png" alt="Sampling frequency versus macro F1 for three sensor inputs, alongside MAC counts and model file sizes for the reference and selected designs">
+</picture>
+
+**Figure 1.** **a**, Test macro F1 at four simulated sampling rates, averaged over three seeds with FP32 weights. **b**, The selected model processes 25 time steps per window instead of 100. Fewer time steps reduce computation. Integer quantization reduces file size. [Figure source](../figures/overview.py)
+
+## Experimental design
+
+We studied walking, jogging, stair use, sitting and standing. We aligned wrist acceleration and angular velocity, split recordings at gaps longer than 250 ms and filtered signals before downsampling. Every design used the same 17,329 five-second windows with 50% overlap.
+
+| Cohort | Training | Validation | Test | Purpose |
+|:--|--:|--:|--:|:--|
+| WISDM · wrist | 35 people | 8 | 8 | Select the design and evaluate it on unseen wearers |
+| UCI HAR · phone | 17 people | 4 | 9 | Retrain on six activities and check the sampling trend |
+
+A fixed 1D convolutional network used three sensor inputs (accelerometer, gyroscope or both), four rates (2, 5, 10 or 20 Hz) and three export formats (FP32, FP16 or INT8). Each of the **36 designs** was evaluated with three training seeds, giving 108 wrist evaluations. Phone replication added 30 evaluations.
+
+## What qualified for selection?
+
+Nine designs met all three limits. A model had to fit within **32 KiB** and **100,000 MACs** per window, with validation macro F1 at most **0.02** below the reference. We minimized MACs, then file size, then preferred the higher validation score. Test scores played no role in selection.
+
+| Measure | Reference · 20 Hz FP32 | Selected · 5 Hz INT8 |
+|:--|--:|--:|
+| Input samples × channels | 100 × 6 | 25 × 6 |
+| MACs per window | 125,392 | **31,024** |
+| LiteRT file size | 15,064 bytes | **9,280 bytes** |
+| Validation macro F1 | 0.9448 | 0.9277 |
+| Test macro F1, mean ± seed SD | 0.8023 ± 0.0157 | 0.8081 ± 0.0283 |
+| Test accuracy | 80.26% | 80.82% |
+
+**Uncertainty.** The mean test F1 difference was +0.0058. The paired 95% interval from 2,000 participant bootstrap samples was −0.0148 to +0.0306. With eight test wearers and one split, these data establish neither superiority nor equivalence.
+
+**Why use both sensors?** At 5 Hz, the accelerometer-only INT8 model scored 0.9203 on validation, below the 0.92485 floor. The dual-sensor design cleared that floor at 0.9277. This decision depends on the chosen tolerance.
+
+## Where does the model fail?
+
+![Row-normalized activity confusion matrices for the reference and selected classifiers](../results/figures/fig8_confusion.png)
+
+**Figure 2.** Across the three seeds, the selected classifier labelled 40.0% of sitting windows as standing and 24.5% of stair windows as walking. Jogging had the highest class F1 (0.955). [Confusion counts](../results/metrics.csv)
+
+**Independent replication.** On UCI HAR, the retrained INT8 model scored 0.891 at 5 Hz and 0.836 at 2 Hz. The decline at 2 Hz appeared in both datasets. Device placement, labels and window duration differ, so this experiment does not demonstrate direct transfer from wrist to phone. [Phone results](../results/uci_har.csv)
+
+**Hardware limits.** MACs count convolution and dense layers only. The study used offline filtering. The saved model is 38.4% smaller, but device latency, battery life and energy consumption remain unmeasured.
+
+## Method in one figure
+
+![Study design from wrist signals to held-out people](../results/figures/fig1_framework.png)
+
+**Figure 3.** The same windows, split and network apply at every sampling rate. Traces are schematic. Bars in step 3 show the multiply–accumulates of each layer in the 5 Hz dual-sensor network. [Configuration](../configs/experiments.yaml)

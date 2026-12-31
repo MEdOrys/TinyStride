@@ -38,7 +38,22 @@ def test_limits_without_test_metrics():
 
 
 def test_embedded_explorer_data():
-    html = (ROOT / "TinyStride.html").read_text()
+    html = (ROOT / "docs/index.html").read_text()
     embedded = json.loads(html.split("const data=", 1)[1].split(";", 1)[0])
     pd.testing.assert_frame_equal(pd.DataFrame(embedded), pd.read_csv(R / "summary.csv"),
                                   check_dtype=False, atol=1e-12)
+
+
+def test_schematic_macs_match_the_network():
+    from src.models import cnn_macs
+    assert 25 * 5 * 6 * 16 + 12 * 3 * 16 * 32 + 32 * 16 + 16 * 5 == cnn_macs(25, 6, 5) == 31024
+
+
+def test_local_links_resolve():
+    import re
+    for page in ["README.md", *(str(p.relative_to(ROOT)) for d in ("docs", "validation", "extensions", "data", "firmware") for p in (ROOT / d).glob("*.md"))]:
+        text = (ROOT / page).read_text()
+        for a, b in re.findall(r'\]\(([^)\s]+)\)|(?:src|href|srcset)="([^"]+)"', text):
+            link = (a or b).split("#")[0]
+            if link and not link.startswith("http"):
+                assert ((ROOT / page).parent / link).resolve().exists(), (page, link)

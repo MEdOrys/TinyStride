@@ -6,32 +6,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from figures.style import GREY, INK, ORANGE, STYLE, TEAL
 from .protocol import OUT, ROOT
 
 FIXED = "FUSION 5 Hz INT8"
-INK, TEAL, ORANGE, GREY = "#1b2a33", "#00786b", "#b4501e", "#8a979e"
-STYLE = {
-    "font.family": "sans-serif",
-    "font.sans-serif": ["Arial", "Helvetica", "Liberation Sans", "DejaVu Sans"],
-    "font.size": 7.5,
-    "axes.labelsize": 7.5,
-    "xtick.labelsize": 7,
-    "ytick.labelsize": 7,
-    "legend.fontsize": 7,
-    "axes.spines.top": False,
-    "axes.spines.right": False,
-    "axes.linewidth": 0.6,
-    "xtick.major.width": 0.6,
-    "ytick.major.width": 0.6,
-    "xtick.major.size": 2.5,
-    "ytick.major.size": 2.5,
-    "text.color": INK,
-    "axes.labelcolor": INK,
-    "axes.edgecolor": INK,
-    "xtick.color": INK,
-    "ytick.color": INK,
-    "legend.frameon": False,
-}
 
 
 def draw():
@@ -165,7 +143,7 @@ def draw():
 def plot():
     with plt.rc_context(STYLE):
         fig = draw()
-        fig.savefig(ROOT / "docs/validation.png", dpi=400)
+        fig.savefig(ROOT / "docs/assets/validation.png", dpi=400)
     return fig
 
 

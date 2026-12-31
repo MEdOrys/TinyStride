@@ -8,7 +8,7 @@ The original split gave the 5 Hz INT8 model a validation macro F1 of 92.77% and 
 
 All 180 networks and 540 test evaluations are complete. Each of the 51 participants was held out once. Scores are macro F1 averaged over three training seeds. Gaps are validation minus test.
 
-![Validation and test scores by fold, participant scores, sampling-rate curves and activity scores](../docs/validation.png)
+![Validation and test scores by fold, participant scores, sampling-rate curves and activity scores](../docs/assets/validation.png)
 
 **Figure 1 | The validation–test gap changes sign across participant groups.** **a**, Validation and test macro F1 of the 5 Hz INT8 dual-sensor design in each fold, with the signed gap in percentage points. The original single split is a separate experiment. **b**, Macro F1 of the 51 held-out participants for the same design. **c**, Pooled out-of-fold macro F1 of the INT8 exports. Error bars show 95% participant bootstrap intervals (2,000 resamples). **d**, Pooled F1 by activity for the reference and the 5 Hz INT8 design.
 
@@ -76,7 +76,7 @@ From the repository root, install the [pinned dependencies](../requirements.txt)
 
 ```bash
 python data/download_data.py
-python prepare.py
+python -m scripts.prepare
 JOBS=2 bash validation/run.sh
 python -m pytest -q
 ```
@@ -96,6 +96,7 @@ To rebuild the figure and interactive page from the published aggregate tables, 
 | [histogram.csv](../results/validation/histogram.csv) | Counts by individual score interval |
 | [paired.csv](../results/validation/paired.csv) | Paired changes relative to the reference |
 | [gap.csv](../results/validation/gap.csv) | Original gap, the same groups rescored out of fold, and gaps between random groups of eight |
+| [confusion.csv](../results/validation/confusion.csv) | Pooled window counts by true and predicted activity, summed over seeds |
 | [activities.csv](../results/validation/activities.csv) | Pooled per-activity F1 |
 
-Scores and differences in the CSVs are proportions. Multiply a difference by 100 to express it in percentage points. The original poster, report and single-split explorer retain their original cohorts.
+Scores and differences in the CSVs are proportions. Multiply a difference by 100 to express it in percentage points. The single-split explorer keeps the original 35 / 8 / 8 cohort. The poster and technical report cover both.

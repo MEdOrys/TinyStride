@@ -1,7 +1,7 @@
 """Rebuild example windows and firmware vectors from the original WISDM archive."""
 from pathlib import Path
-from run_experiments import find, pp
-from release import demo, cfg
+from scripts.run_experiments import find, pp
+from scripts.release import demo, cfg
 import json
 import numpy as np
 

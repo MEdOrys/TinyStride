@@ -6,7 +6,7 @@ from src.benchmark import LiteModel
 from src.signal_processing import reduced_windows
 from src.evaluation import summary,confusion
 
-ROOT=Path(__file__).resolve().parent
+ROOT=Path(__file__).resolve().parents[1]
 
 def windows(path,meta,hz):
     names=meta['columns']
@@ -28,7 +28,7 @@ def main():
     m=json.loads((ROOT/'examples/demo.json').read_text())
     labels=m['labels']
     if not args.files and not (ROOT/'examples/Walking.csv').is_file():
-        p.error("Provide a motion CSV or run python data/download_data.py and python make_examples.py first.")
+        p.error("Provide a motion CSV or run python data/download_data.py and python -m scripts.make_examples first.")
     lite=LiteModel((ROOT/m['path']).read_bytes())
     y,pred=[],[]
     print('trial,window,prediction,score')

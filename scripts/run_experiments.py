@@ -1,6 +1,6 @@
 """Run every experiment. Finished rows are kept, so an interrupted run resumes.
 
-python run_experiments.py [baselines] [grid] [uci] [analyse]     (default: all)
+python -m scripts.run_experiments [baselines] [grid] [uci] [analyse]     (default: all)
 """
 import json
 import pickle
@@ -16,13 +16,13 @@ from src.evaluation import bootstrap_f1, by_subject, interval, per_class, summar
 from src.models import baseline_parameters, baselines, cnn_macs
 from src.pareto import choose, pareto_mask
 
-ROOT = Path(__file__).parent
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def find(root, name):
     hits = [p for p in Path(root).rglob(name) if p.is_dir() and "__MACOSX" not in p.parts]
     if not hits:
-        raise SystemExit(f"'{name}' not found under {root}: run data/download_data.py first")
+        raise SystemExit(f"'{name}' not found under {root}: run python data/download_data.py first")
     return hits[0]
 
 

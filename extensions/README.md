@@ -8,7 +8,7 @@ Both studies build on the [five-fold participant validation](../validation/READM
 
 **At 5 Hz we found no benefit. At 10 Hz it helped, mainly on stairs.**
 
-![Gain from the gyroscope by sampling rate, by activity, and accuracy against computation](../docs/gyroscope.png)
+![Gain from the gyroscope by sampling rate, by activity, and accuracy against computation](../docs/assets/gyroscope.png)
 
 **Figure 1 | The value of a gyroscope depends on the sampling rate.** All panels show INT8 models. **a**, Pooled macro F1 with both sensors minus accelerometer only, with the five fold differences. **b**, The same gain by activity at 5 and 10 Hz. **c**, Pooled macro F1 against computation. Error bars show 95% participant bootstrap intervals.
 
@@ -30,7 +30,7 @@ For these five activities, an accelerometer at 5 Hz is a reasonable default when
 
 We disturbed the held-out recordings and scored the existing models without retraining. This covers 28 disturbed conditions and one undisturbed check for eight designs, or 3,480 evaluations. The undisturbed check reproduced the five-fold confusion matrices exactly.
 
-![Macro F1 under rotation, noise, offset, missing samples, timing error and window length](../docs/robustness.png)
+![Macro F1 under rotation, noise, offset, missing samples, timing error and window length](../docs/assets/robustness.png)
 
 **Figure 2 | Rotation causes the clearest losses, and 5 Hz models tolerate noise better.** **a–e**, Pooled macro F1 of INT8 models under five disturbances. Rotation scores average three device axes. **f**, Networks retrained at 5 Hz for each window length. Error bars show 95% participant bootstrap intervals. The vertical scale of **f** differs.
 

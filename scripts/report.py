@@ -1,3 +1,7 @@
+"""Typeset the technical report from released tables and figures.
+
+python -m scripts.report
+"""
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.lib.utils import ImageReader
 from reportlab.lib.colors import HexColor
@@ -7,16 +11,14 @@ from pathlib import Path
 import pandas as pd
 import numpy as np
 import json
-from run_experiments import stack, bootstrap_f1, interval
+import re
 R=Path('results')
 m=pd.read_csv(R/'metrics.csv')
 s=pd.read_csv(R/'summary.csv')
 q=s[s.selected].iloc[0]
 ref=s.query('sensor=="FUSION" and rate_hz==20 and precision=="FP32"').iloc[0]
-def draws(a):
-    d=m[(m.sensor==a.sensor)&(m.rate_hz==a.rate_hz)&(m.precision==a.precision)]
-    return bootstrap_f1(stack(d),2000,0)
-lo,hi=interval(draws(q)-draws(ref))
+# The paired interval needs participant-level counts, so it comes from the release verification log.
+lo,hi=map(float,re.search(r'\[(-?[\d.]+), \+?(-?[\d.]+)\]',(R/'verification.txt').read_text()).groups())
 u=pd.read_csv(R/'uci_har.csv').groupby(['precision','rate_hz']).test_macro_f1.mean()
 p=Canvas('report/TinyStride_Technical_Report.pdf',pagesize=(612,792))
 p.setTitle('TinyStride | Resource-efficient wrist activity recognition')
@@ -35,9 +37,9 @@ def page(i,k,t):
     p.setStrokeColor(HexColor('#B8CFD3'));p.line(46,736,566,736);p.line(46,49,566,49)
     text(46,82,k.upper(),10,teal,True);text(46,116,t,23,navy,True)
     text(46,761,'WISDM   /   UCI HAR                                      REPRODUCIBLE SOFTWARE STUDY',8,slate)
-    text(530,761,f'{i}  /  5',9,teal,True)
+    text(530,761,f'{i}  /  7',9,teal,True)
 def fig(i,y,h,x=46,w=520):
-    im=ImageReader(str(next((R/'figures').glob(f'fig{i}_*.png'))))
+    im=ImageReader(str(next((R/'figures').glob(f'fig{i}_*.png')) if isinstance(i,int) else Path('docs/assets')/f'{i}.png'))
     p.drawImage(im,x,792-y-h,w,h,preserveAspectRatio=True,anchor='c',mask='auto')
 def sub(y,t):text(46,y,t,13,teal,True)
 def table(y,rows,widths):
@@ -83,7 +85,7 @@ fig(7,133,218)
 same=s[(s.sensor==q.sensor)&(s.rate_hz==q.rate_hz)&(s.precision=='FP32')].iloc[0]
 para(360,f'<b>Figure 7.</b> Calibration used 300 class-balanced training windows per WISDM model. For {q.sensor} at {q.rate_hz} Hz, INT8 reduced weight and bias bytes by {1-q.weight_bytes/same.weight_bytes:.1%} and file bytes by {1-q.size_bytes/same.size_bytes:.1%}. Metadata and quantization scales occupy part of the file. INT8 and FP32 agreed on {q.agreement_vs_fp32:.2%} of predictions. FP16 describes weight storage with floating-point input and output.',10,limit=80)
 fig(8,450,188)
-cm=stack(m[(m.sensor==q.sensor)&(m.rate_hz==q.rate_hz)&(m.precision==q.precision)]).sum((0,1))
+cm=sum(np.array(json.loads(v)) for v in m[(m.sensor==q.sensor)&(m.rate_hz==q.rate_hz)&(m.precision==q.precision)].test_confusion)
 cm=cm/cm.sum(1,keepdims=True)
 np.fill_diagonal(cm,0)
 a,b=np.unravel_index(cm.argmax(),cm.shape)
@@ -100,5 +102,25 @@ sub(530,'Uncertainty and hardware limits')
 para(542,f'The paired interval on page 1 includes zero. A higher point estimate alone cannot establish superiority or equivalence. We resampled eight test people 2,000 times, pooled their confusion counts per seed and averaged seed F1. These intervals condition on one split. The selected model used an estimated {int(q.peak_activation_bytes):,} bytes for its largest adjacent activation pair. Scratch space, firmware, sensing and filtering are excluded. Single-thread host timings under concurrent load cannot predict microcontroller energy.',10,limit=102)
 sub(655,'Data and attribution')
 para(666,'[1] G. Weiss (2019). WISDM Smartphone and Smartwatch Activity and Biometrics Dataset. UCI Machine Learning Repository. doi:10.24432/C5HK59.<br/>[2] J. Reyes-Ortiz, D. Anguita, A. Ghio, L. Oneto and X. Parra (2013). Human Activity Recognition Using Smartphones. UCI Machine Learning Repository. doi:10.24432/C54S4K.',9,limit=71)
+p.showPage()
+V=pd.read_csv(R/'validation/folds.csv')
+P=pd.read_csv(R/'validation/participants.csv').set_index('design')
+D=pd.read_csv(R/'validation/paired.csv').iloc[0]
+G=pd.read_csv(R/'validation/gap.csv').set_index('design').loc['FUSION 5 Hz INT8']
+a5,a20=P.loc['FUSION 5 Hz INT8'],P.loc['Reference']
+gaps=100*(V.fusion5_val-V.fusion5_f1)
+page(6,'06   /   Five-fold validation','Does the result hold for new wearers?')
+para(137,f'We repeated the wrist study with five-fold cross-validation grouped by participant. Each of the 51 participants was tested once. The 180 networks and 540 test evaluations are separate from the single split on pages 1 to 5.',10.5,limit=50)
+fig('validation',192,372)
+para(574,f'<b>Figure 11.</b> <b>a</b>, Validation and test macro F1 by fold. <b>b</b>, Scores of the 51 held-out participants. <b>c</b>, Pooled macro F1 of INT8 models with 95% participant intervals. <b>d</b>, Pooled F1 by activity.',9.5,limit=32)
+sub(626,'What changed')
+para(638,f'The 5 Hz INT8 design scored {a5.oof_f1:.2%} and the 20 Hz FP32 reference {a20.oof_f1:.2%}. The paired difference was {100*D.delta:+.2f} points (95% interval {100*D.ci_low:+.2f} to {100*D.ci_high:+.2f}). Validation minus test ranged from {gaps.min():+.2f} to {gaps.max():+.2f} points across folds. The original gap of {100*G.original_gap:.2f} points mostly reflected who was in each group. The rule chose the accelerometer at 5 Hz in three folds, both sensors at 10 Hz in one and no design in the last.',10,limit=86)
+p.showPage()
+Y=pd.read_csv(R/'extensions/gyroscope.csv').query('precision=="INT8"').set_index('rate_hz')
+page(7,'07   /   Gyroscope and robustness','Which signals does the model need?')
+fig('gyroscope',130,196)
+para(330,f'<b>Figure 12.</b> Value of a gyroscope, INT8 models. At 10 Hz it added {100*Y.delta[10]:.2f} points (95% interval {100*Y.ci_low[10]:.2f} to {100*Y.ci_high[10]:.2f}), mainly on stairs. At 5 Hz the difference was {100*Y.delta[5]:+.2f} points ({100*Y.ci_low[5]:+.2f} to {100*Y.ci_high[5]:+.2f}).',9.5,limit=45)
+fig('robustness',378,318)
+para(700,'<b>Figure 13.</b> Simulated disturbances without retraining (<b>a</b> to <b>e</b>) and retrained window lengths (<b>f</b>). Intervals are not adjusted for multiple comparisons.',9.5,limit=32)
 p.save()
 print(abstract)

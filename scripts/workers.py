@@ -1,5 +1,5 @@
-"""Run one shard at a time per process. See reproduce.sh."""
-from run_experiments import *
+"""Run one shard at a time per process. See scripts/reproduce.sh."""
+from scripts.run_experiments import *
 import itertools
 cfg=yaml.safe_load(Path('configs/experiments.yaml').read_text())
 grid=cfg['grid']

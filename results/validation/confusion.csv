@@ -1,0 +1,51 @@
+design,true,predicted,windows
+Reference,Walking,Walking,7507
+Reference,Walking,Jogging,356
+Reference,Walking,Stairs,2585
+Reference,Walking,Sitting,137
+Reference,Walking,Standing,104
+Reference,Jogging,Walking,50
+Reference,Jogging,Jogging,10122
+Reference,Jogging,Stairs,297
+Reference,Jogging,Sitting,4
+Reference,Jogging,Standing,12
+Reference,Stairs,Walking,1610
+Reference,Stairs,Jogging,158
+Reference,Stairs,Stairs,7913
+Reference,Stairs,Sitting,167
+Reference,Stairs,Standing,190
+Reference,Sitting,Walking,50
+Reference,Sitting,Jogging,4
+Reference,Sitting,Stairs,118
+Reference,Sitting,Sitting,8289
+Reference,Sitting,Standing,2039
+Reference,Standing,Walking,41
+Reference,Standing,Jogging,2
+Reference,Standing,Stairs,210
+Reference,Standing,Sitting,1419
+Reference,Standing,Standing,8603
+FUSION 5 Hz INT8,Walking,Walking,7906
+FUSION 5 Hz INT8,Walking,Jogging,369
+FUSION 5 Hz INT8,Walking,Stairs,2242
+FUSION 5 Hz INT8,Walking,Sitting,126
+FUSION 5 Hz INT8,Walking,Standing,46
+FUSION 5 Hz INT8,Jogging,Walking,372
+FUSION 5 Hz INT8,Jogging,Jogging,9501
+FUSION 5 Hz INT8,Jogging,Stairs,553
+FUSION 5 Hz INT8,Jogging,Sitting,45
+FUSION 5 Hz INT8,Jogging,Standing,14
+FUSION 5 Hz INT8,Stairs,Walking,1455
+FUSION 5 Hz INT8,Stairs,Jogging,223
+FUSION 5 Hz INT8,Stairs,Stairs,7869
+FUSION 5 Hz INT8,Stairs,Sitting,236
+FUSION 5 Hz INT8,Stairs,Standing,255
+FUSION 5 Hz INT8,Sitting,Walking,28
+FUSION 5 Hz INT8,Sitting,Jogging,6
+FUSION 5 Hz INT8,Sitting,Stairs,138
+FUSION 5 Hz INT8,Sitting,Sitting,8527
+FUSION 5 Hz INT8,Sitting,Standing,1801
+FUSION 5 Hz INT8,Standing,Walking,25
+FUSION 5 Hz INT8,Standing,Jogging,1
+FUSION 5 Hz INT8,Standing,Stairs,294
+FUSION 5 Hz INT8,Standing,Sitting,1295
+FUSION 5 Hz INT8,Standing,Standing,8660

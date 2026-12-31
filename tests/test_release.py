@@ -7,7 +7,7 @@ import yaml
 from src.benchmark import LiteModel
 from src.evaluation import summary
 from src.pareto import choose
-from predict import windows
+from scripts.predict import windows
 
 R=Path(__file__).parents[1]
 
@@ -40,7 +40,7 @@ def test_decision():
 
 import pytest
 
-@pytest.mark.skipif(not (R/"firmware/model_data.h").exists(), reason="Run make_examples.py for local vectors")
+@pytest.mark.skipif(not (R/"firmware/model_data.h").exists(), reason="Run python -m scripts.make_examples for local vectors")
 def test_vectors():
     meta=json.loads((R/'examples/demo.json').read_text())
     m=LiteModel((R/meta['path']).read_bytes())

@@ -3,7 +3,7 @@
 from pathlib import Path
 import numpy as np
 
-HERE = Path(__file__).parent
+HERE = Path(__file__).resolve().parents[1] / "docs/assets"
 THEMES = {
     "light": dict(bg="#fcfcf9", rule="#c9d6d4", ink="#142f40", soft="#4d6472", teal="#00786b", wave="#b9cccb"),
     "dark": dict(bg="#0f1e27", rule="#2b434e", ink="#eef4f3", soft="#a7bac2", teal="#4cc3b1", wave="#38545f"),

@@ -1,4 +1,4 @@
-from run_experiments import *
+from scripts.run_experiments import *
 cfg=yaml.safe_load(Path('configs/experiments.yaml').read_text())
 root=find('data/raw','UCI HAR Dataset')
 for rate in cfg['uci_har']['rates_hz']:

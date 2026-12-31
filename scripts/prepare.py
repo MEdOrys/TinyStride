@@ -1,4 +1,4 @@
-from run_experiments import *
+from scripts.run_experiments import *
 cfg=yaml.safe_load(Path('configs/experiments.yaml').read_text())
 seg,sp=wisdm(cfg,Path('data/raw'),Path('results'))
 print(sp,flush=True)

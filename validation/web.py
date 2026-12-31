@@ -12,7 +12,7 @@ def render():
         key: pd.read_csv(OUT / f"{key}.csv", keep_default_na=False).to_dict("records")
         for key in TABLES
     }
-    template = (ROOT / "docs/validation.html.in").read_text()
+    template = (ROOT / "docs/templates/validation.html.in").read_text()
     payload = json.dumps(data, allow_nan=False, separators=(",", ":"))
     return template.replace("__DATA__", payload)
 

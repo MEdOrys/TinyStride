@@ -10,7 +10,7 @@ from src.benchmark import LiteModel
 from src.evaluation import bootstrap_f1, by_subject, interval, summary
 from src.preprocessing import partition
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def verify():

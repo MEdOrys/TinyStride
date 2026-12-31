@@ -105,7 +105,7 @@ def fake_wisdm(tmp_path):
 
 
 def test_end_to_end(fake_wisdm):
-    import run_experiments as run
+    from scripts import run_experiments as run
     c = yaml.safe_load(yaml.safe_dump(CFG))
     c["grid"] |= {"rates_hz": [20, 2], "seeds": [42]}
     c["training"] |= {"epochs": 3}; c["latency"] = {"warmup": 5, "runs": 20}

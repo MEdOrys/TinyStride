@@ -10,7 +10,7 @@ TABLES = ("gyroscope", "gyroscope_tradeoff", "robustness", "windows")
 
 def render():
     data = {k: pd.read_csv(OUT / f"{k}.csv").to_dict("records") for k in TABLES}
-    template = (ROOT / "docs/extensions.html.in").read_text()
+    template = (ROOT / "docs/templates/extensions.html.in").read_text()
     return template.replace("__DATA__", json.dumps(data, allow_nan=False, separators=(",", ":")))
 
 

@@ -1,5 +1,5 @@
 """Check the full matrix, replay all exported models and prepare the demo."""
-from run_experiments import *
+from scripts.run_experiments import *
 from src.benchmark import LiteModel
 import hashlib, itertools
 from src.evaluation import confusion

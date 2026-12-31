@@ -2,7 +2,7 @@
 
 [Project overview](../README.md) · [Figure gallery](FIGURES.md) · [Data attribution](../data/README.md)
 
-Choose a route based on what you want to check. Run commands from the repository root. The original report describes a single participant split. The [five-fold supplement](../validation/README.md) gives the separate protocol for 540 grouped evaluations.
+Choose a route based on what you want to check. Run commands from the repository root. The [technical report](../report/TinyStride_Technical_Report.pdf) covers the single split first and the later studies after it. The [five-fold supplement](../validation/README.md) gives the separate protocol for 540 grouped evaluations.
 
 | Route | UCI archives | Training | What it checks |
 |:--|:--:|:--:|:--|
@@ -14,7 +14,7 @@ Choose a route based on what you want to check. Run commands from the repository
 
 ## Open the explorer
 
-Download [TinyStride.html](../TinyStride.html) using GitHub’s download button. Open the saved file in a browser. The data and plotting code are embedded. Under the default limits, nine of 36 designs qualify. The chosen design uses both sensors at 5 Hz with INT8 precision. Set the budget below 10,672 MACs to see the empty state. Reset restores the published limits.
+Download [index.html](index.html) using GitHub’s download button. Open the saved file in a browser. The data and plotting code are embedded. Under the default limits, nine of 36 designs qualify. The chosen design uses both sensors at 5 Hz with INT8 precision. Set the budget below 10,672 MACs to see the empty state. Reset restores the published limits.
 
 ## Set up Python
 
@@ -40,22 +40,22 @@ One test skips until you generate local examples. The other checks verify SHA-25
 
 ```bash
 python data/download_data.py
-python make_examples.py
-python predict.py
+python -m scripts.make_examples
+python -m scripts.predict
 python -m pytest -q
 ```
 
 The example generator uses the first held-out window of each class for a fixed seed of 42. Stairs and sitting are misclassified in these five examples. These examples verify the input pipeline. The reported performance uses all 2,516 test windows for each seed.
 
-For an independent recording, see [the acquisition guide](../firmware/README.md). Use the exact header `ax,ay,az,gx,gy,gz` for the released model. Acceleration includes gravity in m/s². Angular velocity is in rad/s. The CLI expects uniform sampling and uses non-overlapping five-second windows. For a 20 Hz file, run `python predict.py --hz 20 private_trials/Walking_1.csv`.
+For an independent recording, see [the acquisition guide](../firmware/README.md). Use the exact header `ax,ay,az,gx,gy,gz` for the released model. Acceleration includes gravity in m/s². Angular velocity is in rad/s. The CLI expects uniform sampling and uses non-overlapping five-second windows. For a 20 Hz file, run `python -m scripts.predict --hz 20 private_trials/Walking_1.csv`.
 
 ## Replay all 138 models
 
 ```bash
 python data/download_data.py
-python prepare.py
-python prepare_har.py
-python verify_models.py
+python -m scripts.prepare
+python -m scripts.prepare_har
+python -m scripts.verify_models
 ```
 
 Preparation creates local participant partitions, signal arrays and quality records. Replay uses the supplied models and independently recomputes validation and test scores, test confusion counts and WISDM bootstrap intervals. The paired interval for selected minus reference macro F1 should round to [−0.0148, +0.0306]. If the runtime differs, floating-point rounding or kernel implementations may alter predictions. Check the pinned environment before interpreting a mismatch.
@@ -65,12 +65,33 @@ The summary CSV stores the mean of three seed-level macro F1 values. For each se
 ## Train from scratch
 
 ```bash
-JOBS=2 bash reproduce.sh
+JOBS=2 bash scripts/reproduce.sh
 ```
 
 The script creates a new directory under `runs/`, prints its location, copies source files and configuration, and reuses local raw data if both directories exist. Otherwise it downloads both datasets. Use `JOBS=1` for a lower memory footprint. Check `data/job*.log` in the new directory for progress. A failed run leaves its logs intact. Each new invocation starts a separate run.
 
 The wrist grid has 36 trained networks, each converted to three precisions. The phone grid has 15 networks and two precisions. Nine classical baseline fits use statistical features. The final script also builds plots, the local demo and the explorer. The technical report describes the published run. Its prose requires review before use with new results.
+
+## Redraw the figures and poster
+
+Every figure uses one style file, [figures/style.py](../figures/style.py), and reads released tables. Figures 2 and 3 of the gallery also need the raw recordings.
+
+```bash
+python -m figures.gallery      # study 1, figures 1 to 10
+python -m figures.overview     # README figure 1, light and dark
+python -m validation.plot      # study 2
+python -m extensions.plot      # studies 3 and 4
+python -m scripts.report       # technical report
+```
+
+The poster needs two extra packages. LibreOffice and Poppler create the PDF and preview.
+
+```bash
+python -m pip install python-pptx segno
+python -m poster.build
+soffice --headless --convert-to pdf --outdir poster poster/TinyStride_Yilin_Wang.pptx
+pdftoppm -r 90 -singlefile -png poster/TinyStride_Yilin_Wang.pdf poster/TinyStride_Yilin_Wang
+```
 
 ## Interpret the files
 
