@@ -12,7 +12,7 @@ URL = "https://medorys.github.io/TinyStride/"
 REPO = "https://github.com/MEdOrys/TinyStride"
 ICON = (
     "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' "
-    "fill='%230f2a38'/%3E%3Cpath d='M5 19c3-11 6-11 9-2s6 9 13-6' fill='none' stroke='%2383d8c5' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E"
+    "fill='%231b2947'/%3E%3Cpath d='M5 19c3-11 6-11 9-2s6 9 13-6' fill='none' stroke='%238fd6e6' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E"
 )
 PAGES = {
     "index": ("Overview", "How little data does a wrist classifier need?",

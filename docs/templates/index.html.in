@@ -6,7 +6,7 @@ __HEAD__
 #signal{margin:clamp(24px,3.4vw,44px) 0 4px}#signal text{font:400 14px var(--sans);fill:var(--deepsoft)}#signal svg{display:block;width:100%}
 #signal .wave{fill:none;stroke:var(--unlit);stroke-width:1.5}#signal .off{opacity:.38}#signal circle{fill:var(--mint)}
 .desk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:26px clamp(30px,6vw,96px);align-items:start;border-top:1px solid var(--deepline);padding-top:24px}
-.hero .seg{background:#ffffff14}.hero .seg label:hover{background:#ffffff1f}.hero .seg label:has(:checked){background:var(--mint);color:#0f2a38;font-weight:620}
+.hero .seg{background:#ffffff14}.hero .seg label:hover{background:#ffffff1f}.hero .seg label:has(:checked){background:var(--mint);color:#1b2947;font-weight:620}
 .hero fieldset+fieldset{margin-top:18px}.hero :focus-visible,.hero .seg label:has(:focus-visible){outline-color:#fff}
 .meter{display:grid;grid-template-columns:174px minmax(0,2fr) minmax(170px,1fr);gap:4px 22px;align-items:center;padding:9px 0}
 .meter b{font-weight:620;font-size:17px}.meter i{display:block;height:20px;background:var(--unlit);position:relative}.meter i u{position:absolute;inset:0 auto 0 0;background:var(--mint);transition:width .4s cubic-bezier(.2,.7,.2,1)}

@@ -12,7 +12,7 @@ Figures 1–10 come from the original single-split study. Figures 11–13 come f
 
 ![Wrist measurements](../results/figures/fig2_raw_signals.png)
 
-**2 · Example signals.** Orange shades show the accelerometer and indigo shades the gyroscope. The three axes of each sensor come from one training participant. These traces illustrate movement patterns. They do not represent population averages.
+**2 · Example signals.** Red shades show the accelerometer and cyan shades the gyroscope. The three axes of each sensor come from one training participant. These traces illustrate movement patterns. They do not represent population averages.
 
 ![Acceleration spectrum](../results/figures/fig3_spectrum.png)
 

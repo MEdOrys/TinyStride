@@ -93,7 +93,7 @@ python -m scripts.pages        # docs/index.html, explorer.html, validation.html
 
 Each page combines a template in `docs/templates/` with one stylesheet (`base.css`), one chart library (`charts.js`) and the released tables. The numbers in the overview text are computed from those tables. The fonts in `docs/assets/fonts/` are Source Serif 4 and Source Sans 3 under the SIL Open Font License.
 
-The study figures and the poster share the panels in `figures/panels.py` and the colours in `figures/style.py`. Teal, orange and indigo always name a sensor input.
+The study figures and the poster share the panels in `figures/panels.py` and the colours in `figures/style.py`. Navy, vermilion and cyan always name a sensor input.
 
 The poster needs two extra packages. LibreOffice and Poppler create the PDF and preview.
 
