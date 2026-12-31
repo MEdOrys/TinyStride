@@ -24,7 +24,7 @@ __TOP__
 <p class="note" style="margin-top:12px">Fold SD is the spread of the five fold scores in percentage points.</p></section>
 <section class="part"><h2>How to interpret these results</h2>
 <div class="two"><p>We pooled held-out confusion matrices across folds for each seed before averaging macro F1 across seeds. Each individual score averages F1 over activities recorded for that wearer, then over seeds. These two summaries weight participants differently.</p>
-<p>Intervals use 2,000 paired participant bootstrap samples with fitted models held fixed. They exclude retraining uncertainty. This study reuses the original WISDM cohort and simulates lower sampling rates. Performance on new devices and energy use remain untested.</p></div></section>
+<p>Intervals use 2,000 paired participant bootstrap samples with fitted models held fixed. They exclude retraining uncertainty. This study reuses the original WISDM cohort and simulates lower sampling rates. Performance on new devices remains untested.</p></div></section>
 </div></main>
 __FOOT__
 <script>

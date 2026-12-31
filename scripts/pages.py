@@ -52,7 +52,7 @@ def foot():
     return f"""<footer class="foot"><div class="wrap"><b>TinyStride</b><div>
 <p class="links"><a href="{REPO}">Code</a><a href="{REPO}/tree/main/results">Result tables</a><a href="{REPO}/blob/main/report/TinyStride_Technical_Report.pdf">Technical report</a><a href="{REPO}/blob/main/poster/TinyStride_Yilin_Wang.pdf">Poster</a></p>
 <p>Data: G. Weiss (2019), <a href="https://doi.org/10.24432/C5HK59">WISDM Smartphone and Smartwatch Activity and Biometrics Dataset</a>, UCI Machine Learning Repository, CC BY 4.0.</p>
-<p>These pages hold aggregate results only. MACs are multiply–accumulates in convolution and dense layers. Device energy was not measured.</p></div></div></footer>"""
+<p>These pages hold aggregate results only. MACs are multiply–accumulates in convolution and dense layers.</p></div></div></footer>"""
 
 
 def render(page, data, **words):
