@@ -24,7 +24,7 @@ p=Canvas('report/TinyStride_Technical_Report.pdf',pagesize=(612,792))
 AUTHOR='Yilin Wang'
 p.setTitle('TinyStride | Resource-efficient wrist activity recognition')
 p.setAuthor(AUTHOR)
-navy='#103451';teal='#007A72';slate='#41596C'
+navy='#1b2947';blue='#3C5488';slate='#56637D'
 def text(x,y,t,n=10,col=navy,b=False):
     p.setFillColor(HexColor(col));p.setFont('Helvetica-Bold' if b else 'Helvetica',n)
     p.drawString(x,792-y,t)
@@ -34,20 +34,20 @@ def para(y,t,n=11,w=520,x=46,limit=110):
     if h>limit:print('Overflow',y,h,limit,t[:32])
     a.drawOn(p,x,792-y-h)
 def page(i,k,t):
-    text(46,43,'TINYSTRIDE    /    WEARABLE COMPUTING',9,teal,True)
+    text(46,43,'TINYSTRIDE    /    WEARABLE COMPUTING',9,blue,True)
     text(436,43,'TECHNICAL REPORT     01',9,slate)
-    p.setStrokeColor(HexColor('#B8CFD3'));p.line(46,736,566,736);p.line(46,49,566,49)
-    text(46,82,k.upper(),10,teal,True);text(46,116,t,23,navy,True)
+    p.setStrokeColor(HexColor('#C5CFE0'));p.line(46,736,566,736);p.line(46,49,566,49)
+    text(46,82,k.upper(),10,blue,True);text(46,116,t,23,navy,True)
     text(46,761,'WISDM   /   UCI HAR                                      REPRODUCIBLE SOFTWARE STUDY',8,slate)
-    text(530,761,f'{i}  /  7',9,teal,True)
+    text(530,761,f'{i}  /  7',9,blue,True)
 def fig(i,y,h,x=46,w=520):
     im=ImageReader(str(next((R/'figures').glob(f'fig{i}_*.png')) if isinstance(i,int) else Path('docs/assets')/f'{i}.png'))
     p.drawImage(im,x,792-y-h,w,h,preserveAspectRatio=True,anchor='c',mask='auto')
-def sub(y,t):text(46,y,t,13,teal,True)
+def sub(y,t):text(46,y,t,13,blue,True)
 def table(y,rows,widths):
     for j,row in enumerate(rows):
         x=46
-        p.setFillColor(HexColor(navy if j==0 else '#EAF4F3' if j%2 else '#F5F8FA'))
+        p.setFillColor(HexColor(navy if j==0 else '#EEF2F8' if j%2 else '#F7F9FC'))
         p.rect(x,792-y-22,520,22,stroke=0,fill=1)
         for v,w in zip(row,widths):
             text(x+8,y+15,str(v),9,'#FFFFFF' if j==0 else navy,j==0);x+=w
