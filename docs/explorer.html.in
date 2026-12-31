@@ -1,6 +1,10 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TinyStride | Wrist activity benchmark</title>
+<meta name="description" content="Compare 36 wrist activity classifiers under a compute budget.">
+<meta property="og:title" content="TinyStride | Wrist activity benchmark"><meta property="og:description" content="Compare 36 wrist activity classifiers under a compute budget."><meta property="og:type" content="website">
+<meta property="og:url" content="https://medorys.github.io/TinyStride/"><meta property="og:image" content="https://medorys.github.io/TinyStride/social.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2300786b'/%3E%3Cpath d='M5 19c3-11 6-11 9-2s6 9 13-6' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}body{margin:0 auto;padding:24px 5% 50px;max-width:1360px;color:#142f40;background:#fcfcf9;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
 header,footer,.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
@@ -23,8 +27,15 @@ table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}th,t
 th{background:#17394b;color:white;position:sticky;top:0;font-weight:600}th:first-child,td:first-child{text-align:left}
 tr.chosen{background:#d8f1eb;color:#005a50;font-weight:650}tr:hover{background:#eff5f4}footer{margin-top:22px}
 @media(max-width:820px){main{display:block}aside{border:0;padding:24px 0 0}form{grid-template-columns:repeat(2,minmax(0,1fr))}nav{gap:14px}body{padding:16px 4%}h2{font-size:23px}#stats strong{font-size:19px}}
+
+body{line-height:1.6}header.site{display:flex;align-items:center;justify-content:space-between;gap:12px 28px;flex-wrap:wrap;border-bottom:1px solid #142f40;padding-bottom:14px}
+header.site b a{color:#142f40;text-decoration:none;font:600 26px Georgia,serif;letter-spacing:-.4px}
+header.site nav{display:flex;flex-wrap:wrap;gap:6px 24px;font-size:14px}header.site nav a{color:#3f5866;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}
+header.site nav a:hover{color:#006c61;border-color:#9cc7bf}header.site nav a[aria-current]{color:#006c61;font-weight:650;border-color:#007465}
+a:focus-visible,select:focus-visible,input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #7fc4b8;outline-offset:2px}
+footer.site{display:block;border-top:1px solid #142f40;margin-top:40px;padding-top:16px;font-size:13px;color:#536774}footer.site p{max-width:none;font-size:13px}
 </style></head><body>
-<header><b>TinyStride</b><nav><a href="https://github.com/MEdOrys/TinyStride">Repository</a><a href="https://github.com/MEdOrys/TinyStride/blob/main/report/TinyStride_Technical_Report.pdf">Report</a><a href="https://github.com/MEdOrys/TinyStride/blob/main/poster/TinyStride_Yilin_Wang.pdf">Poster</a></nav></header>
+<header class="site"><b><a href="https://medorys.github.io/TinyStride/">TinyStride</a></b><nav aria-label="Site"><a href="https://medorys.github.io/TinyStride/" aria-current="page">Design explorer</a><a href="https://medorys.github.io/TinyStride/validation.html">Five-fold validation</a><a href="https://medorys.github.io/TinyStride/extensions.html">Gyroscope and robustness</a><a href="https://github.com/MEdOrys/TinyStride">GitHub ↗</a></nav></header>
 <h1>Wrist activity recognition under a compute budget</h1>
 <p>Compare 36 designs on five wrist activities using the original 35 / 8 / 8 participant split. Set the operating limits below to find the lowest-cost model that meets your validation target. Each result averages three training seeds.</p>
 <p style="margin-top:14px"><strong><a href="https://medorys.github.io/TinyStride/validation.html">Explore five-fold validation ↗</a></strong> &nbsp; See how performance varies across 51 held-out wearers.</p>
@@ -42,7 +53,7 @@ tr.chosen{background:#d8f1eb;color:#005a50;font-weight:650}tr:hover{background:#
 <section><div class="row"><h2>Design comparison</h2><button type="button" id="export">Download filtered CSV</button></div>
 <p class="minor">Designs that meet all limits appear first, ordered by MACs, file size and then higher validation F1. The reference uses both sensors at 20 Hz with FP32. Test scores never determine eligibility.</p>
 <div class="scroll"><table><thead><tr><th>Input</th><th>Hz</th><th>Format</th><th>MACs</th><th>KiB</th><th>Validation F1</th><th>Test F1</th><th>95% CI</th><th>Eligible</th></tr></thead><tbody id="rows"></tbody></table></div></section>
-<footer><p class="minor">WISDM · 35 training, 8 validation and 8 test participants. Intervals use 2,000 participant bootstrap samples. MACs count convolution and dense operations. Device energy remains unmeasured.</p></footer>
+<footer class="site"><p class="minor">WISDM · 35 training, 8 validation and 8 test participants. Intervals use 2,000 participant bootstrap samples. MACs count convolution and dense operations. Device energy remains unmeasured.</p><p><a href="https://github.com/MEdOrys/TinyStride">Repository</a> &nbsp;·&nbsp; <a href="https://github.com/MEdOrys/TinyStride/blob/main/report/TinyStride_Technical_Report.pdf">Report</a> &nbsp;·&nbsp; <a href="https://github.com/MEdOrys/TinyStride/blob/main/poster/TinyStride_Yilin_Wang.pdf">Poster</a></p><p>Data: G. Weiss (2019), <a href="https://doi.org/10.24432/C5HK59">WISDM Smartphone and Smartwatch Activity and Biometrics Dataset</a>, UCI Machine Learning Repository, CC BY 4.0. Results are aggregates.</p></footer>
 <script>
 const data=__SUMMARY__;
 const el=id=>document.getElementById(id), fmt=x=>x.toFixed(3), names={ACC:'Accelerometer',GYRO:'Gyroscope',FUSION:'Both sensors'};

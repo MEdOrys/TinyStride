@@ -1,5 +1,7 @@
 # Figures and supporting data
 
+Figures 1–10 come from the original single-split study. Figures 11–13 come from the five-fold studies.
+
 [Overview](../README.md) · [Full report](../report/TinyStride_Technical_Report.pdf) · [Reproduction guide](REPRODUCE.md)
 
 ## Signal processing
@@ -47,3 +49,17 @@
 ![Phone replication](../results/figures/fig10_uci_har.png)
 
 **10 · UCI HAR.** The phone experiment uses the original 128-sample windows at 50 Hz, retraining at each simulated rate. Bars span the three seeds. [Phone scores](../results/uci_har.csv)
+
+## Five-fold studies
+
+![Five-fold validation](validation.png)
+
+**11 · Unseen wearers.** Validation and test scores by fold, scores of 51 held-out participants, sampling-rate curves and activity scores. [Methods](../validation/README.md) · [Tables](../results/validation/)
+
+![Gyroscope](gyroscope.png)
+
+**12 · Value of a gyroscope.** Paired gain by sampling rate and activity, and accuracy against computation. [Methods](../extensions/README.md#is-a-gyroscope-necessary) · [Tables](../results/extensions/)
+
+![Robustness](robustness.png)
+
+**13 · Disturbed signals.** Macro F1 under simulated rotation, noise, offset, missing samples and timing error, and after retraining with other window lengths. [Methods](../extensions/README.md#how-robust-are-the-models) · [Tables](../results/extensions/)
