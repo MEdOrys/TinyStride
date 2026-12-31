@@ -1,0 +1,112 @@
+__HEAD__
+.hero{background:var(--deep);color:var(--deepink);padding:clamp(34px,4.6vw,64px) 0 clamp(26px,3.4vw,44px)}
+.hero h1{max-width:15ch;font-size:clamp(38px,5.4vw,72px)}
+.lead{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px clamp(28px,6vw,96px);align-items:end}
+.lead p{font-size:19px;color:var(--deepsoft)}.hero a{color:var(--deepink)}
+#signal{margin:clamp(24px,3.4vw,44px) 0 4px}#signal text{font:400 14px var(--sans);fill:var(--deepsoft)}#signal svg{display:block;width:100%}
+#signal .wave{fill:none;stroke:var(--unlit);stroke-width:1.5}#signal .off{opacity:.38}#signal circle{fill:var(--mint)}
+.desk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:26px clamp(30px,6vw,96px);align-items:start;border-top:1px solid var(--deepline);padding-top:24px}
+.hero .seg{background:#ffffff14}.hero .seg label:hover{background:#ffffff1f}.hero .seg label:has(:checked){background:var(--mint);color:#0f2a38;font-weight:620}
+.hero fieldset+fieldset{margin-top:18px}.hero :focus-visible,.hero .seg label:has(:focus-visible){outline-color:#fff}
+.meter{display:grid;grid-template-columns:174px minmax(0,2fr) minmax(170px,1fr);gap:4px 22px;align-items:center;padding:9px 0}
+.meter b{font-weight:620;font-size:17px}.meter i{display:block;height:20px;background:var(--unlit);position:relative}.meter i u{position:absolute;inset:0 auto 0 0;background:var(--mint);transition:width .4s cubic-bezier(.2,.7,.2,1)}
+.meter span{font-size:16px;color:var(--deepsoft)}.meter strong{color:var(--deepink);font-weight:620;font-size:18px}
+.hero .note{color:var(--deepsoft);margin-top:12px}
+.find{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:26px clamp(28px,6vw,96px);padding:clamp(38px,5vw,74px) 0;border-top:1px solid var(--line)}
+.find:first-of-type{border-top:0}.find p{margin-top:14px}.find .go{font-weight:620;font-size:17.5px}
+.go a{display:inline-flex;align-items:center;min-height:44px}
+.people{margin-top:18px;display:grid;grid-template-columns:52px minmax(0,1fr);gap:7px 12px;align-items:center;font-size:15px}
+.people div{display:flex;gap:2px}.people s{flex:1;height:20px;background:var(--line);text-decoration:none}.people .v{background:none;box-shadow:inset 0 0 0 2px var(--ink)}.people .t{background:var(--fusion)}
+.people+.key{margin-top:14px}.key s{width:15px;height:15px;background:var(--line);text-decoration:none}.key .v{background:none;box-shadow:inset 0 0 0 2px var(--ink)}.key .t{background:var(--fusion)}
+.rules{padding:0;list-style:none;margin-top:18px}.rules li{padding:11px 0;border-top:1px solid var(--line);max-width:64ch}.rules b{font-weight:640}
+.out{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:26px clamp(28px,6vw,96px);align-items:start}
+.out img{width:100%;max-width:380px;height:auto;display:block;border:1px solid var(--line)}
+.list{list-style:none;padding:0;margin:0}.list li{border-top:1px solid var(--line);padding:13px 0;display:grid;grid-template-columns:minmax(150px,.55fr) 1fr;gap:2px 24px}.list li:last-child{border-bottom:1px solid var(--line)}.list a{font-weight:620}
+pre{background:var(--panel);padding:16px 18px;margin:12px 0;border-radius:4px;overflow:auto;font:14.5px/1.55 ui-monospace,Menlo,Consolas,monospace}
+@media(min-width:861px){#key1{display:none}}
+@media(max-width:860px){.lead,.desk,.find,.out{grid-template-columns:minmax(0,1fr)}.meter{grid-template-columns:1fr auto}.meter i{grid-column:1/-1;grid-row:2;height:16px}.meter span{text-align:right}.list li{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.people s{height:17px}.people div{gap:1px}.meter{grid-template-columns:minmax(0,1fr)}.meter i{grid-row:auto}.meter span{text-align:left}}
+__TOP__
+<main id="main">
+<div class="hero"><div class="wrap">
+<div class="lead"><h1>How little data does a wrist classifier need?</h1>
+<p>TinyStride measures how far the sampling rate, the sensors and the numerical precision can fall before a small network stops recognizing what a person is doing. All scores come from people the model never saw.</p></div>
+<div id="signal"></div>
+<div class="desk"><div><fieldset id="rate"></fieldset><fieldset id="sensor"></fieldset></div>
+<div aria-live="polite"><div id="meters"></div><p class="note">Bars show each amount as a share of the 20 Hz FP32 reference with both sensors. Scores are measured, pooled over five folds. The traces are schematic.</p></div></div>
+</div></div>
+<div class="wrap">
+<section class="find"><div><h2>A quarter of the sampling rate scored about the same</h2>
+<p>At 5 Hz with INT8 weights, macro F1 was {{low_f1}}. The 20 Hz FP32 reference scored {{ref_f1}}. The difference was {{delta}} percentage points (95% CI {{delta_low}} to {{delta_high}}), and computation fell by {{mac_cut}}.</p><p>At 2 Hz every sensor input scored lower.</p>
+<p class="go"><a href="explorer.html">Set your own limits in the design explorer</a></p></div>
+<figure><div id="key1"></div><div class="chart" id="rates"></div><figcaption>INT8 models. Macro F1 pooled over 51 held-out people. Bars show 95% participant bootstrap intervals.</figcaption></figure></section>
+<section class="find"><div><h2>Scores depended on who was tested</h2>
+<p>We split the participants into five groups and tested each group once. Validation minus test ran from {{gap_low}} to {{gap_high}} points across folds and averaged {{gap_mean}}. One small test group can make the same model look strong or weak.</p>
+<p class="go"><a href="validation.html">See all 51 people and 36 designs</a></p></div>
+<figure><div id="key2"></div><div class="chart" id="folds"></div><figcaption>Both sensors at 5 Hz with INT8 weights. Each line joins the validation and test scores of one fold.</figcaption></figure></section>
+<section class="find"><div><h2>A gyroscope helped at 10 Hz, not at 5 Hz</h2>
+<p>Adding a gyroscope at 10 Hz changed macro F1 by {{gain10}} points (95% CI {{gain10_low}} to {{gain10_high}}), mainly on stairs. At 5 Hz the change was {{gain5}} points ({{gain5_low}} to {{gain5_high}}).</p>
+<p class="go"><a href="extensions.html">Compare sensors by rate and activity</a></p></div>
+<figure><div class="chart" id="gain"></div><figcaption>INT8 models, both sensors minus accelerometer only. Large points are pooled with 95% intervals. They are filled when the interval excludes zero. Small points are single folds.</figcaption></figure></section>
+<section class="find"><div><h2>Watch angle mattered, lost samples did not</h2>
+<p>Turning the watch by 30° cost {{turn_low}} to {{turn_high}} points without retraining. Dropping 20% of samples at random cost at most {{lost}} points.</p>
+<p class="go"><a href="extensions.html#robustness">Try all five disturbances</a></p></div>
+<figure><div id="key4"></div><div class="chart" id="turn"></div><figcaption>INT8 models, mean of rotations about three device axes. Bars show 95% participant bootstrap intervals.</figcaption></figure></section>
+<section class="find"><div><h2>How the test works</h2>
+<ol class="rules"><li><b>36 designs.</b> Three sensor inputs, four sampling rates and three number formats share one 1D convolutional network and five-second windows.</li>
+<li><b>Limits.</b> A design qualifies with at most 32 KiB, 100,000 MACs per window and a validation score within 0.02 of the reference.</li>
+<li><b>Choice.</b> The qualifying design with the fewest MACs wins. Test scores play no part.</li>
+<li><b>Repeats.</b> Each design was trained with three seeds in every fold, giving 180 networks and 540 evaluations.</li></ol></div>
+<figure><h3>Everyone is tested once</h3><p class="note">One mark per participant, 51 in each row</p><div class="people" id="people" role="img" aria-label="Five folds of 51 participants. Each participant is in the test group of one fold."></div>
+<ul class="key"><li><s></s>Training</li><li><s class="v"></s>Validation, eight people</li><li><s class="t"></s>Test</li></ul><figcaption>Group sizes are real. The order of the marks is schematic.</figcaption></figure></section>
+<section class="find"><div><h2>What this does not show</h2></div>
+<ul class="rules" style="margin-top:0"><li><b>Other people and devices.</b> All wrist results come from one group of 51 participants and five activities.</li><li><b>Real low-rate sensors.</b> Lower rates and disturbances were computed from 20 Hz recordings.</li><li><b>Equivalence.</b> We set no equivalence margin. Intervals hold the trained models fixed and are not adjusted for multiple comparisons.</li><li><b>Battery life.</b> MACs describe computation. Latency and energy on a device remain unmeasured.</li></ul></section>
+<section class="find"><div><h2>Take it with you</h2><p>Presented by Yilin Wang. The A1 poster covers all four studies on one sheet.</p>
+<p><a href="https://github.com/MEdOrys/TinyStride/blob/main/poster/TinyStride_Yilin_Wang.pdf"><img src="assets/poster.jpg" width="760" height="1075" alt="TinyStride research poster" style="width:100%;max-width:340px;height:auto;display:block;border:1px solid var(--line)"></a></p></div>
+<div><ul class="list"><li><a href="https://github.com/MEdOrys/TinyStride/blob/main/poster/TinyStride_Yilin_Wang.pdf">Research poster</a><span class="soft">A1 PDF, with an editable PowerPoint in the same folder</span></li>
+<li><a href="https://github.com/MEdOrys/TinyStride/blob/main/report/TinyStride_Technical_Report.pdf">Technical report</a><span class="soft">Seven pages covering methods and all four studies</span></li>
+<li><a href="https://github.com/MEdOrys/TinyStride/tree/main/results">Result tables</a><span class="soft">Aggregate CSV files behind every figure</span></li>
+<li><a href="https://github.com/MEdOrys/TinyStride/tree/main/models">Models</a><span class="soft">138 TensorFlow Lite files from the first study</span></li>
+<li><a href="https://github.com/MEdOrys/TinyStride/blob/main/docs/REPRODUCE.md">Reproduction guide</a><span class="soft">Setup, checks and training commands</span></li></ul>
+<h3 style="margin-top:34px">Cite this project</h3><pre id="bib">@software{wang2026tinystride,
+  author  = {Wang, Yilin},
+  title   = {TinyStride: Resource-efficient wrist activity recognition},
+  version = {1.0.0},
+  year    = {2026},
+  url     = {https://github.com/MEdOrys/TinyStride}
+}</pre><button type="button" class="btn" id="copy">Copy citation</button></div></section>
+</div></main>
+__FOOT__
+<script>
+const data=__DATA__;
+__CHARTS__
+/* The live signal: the same five seconds, read at the chosen rate by the chosen sensors */
+const wave=(t,k)=>.6*Math.sin(2*Math.PI*(.9*t+.13*k))+.3*Math.sin(2*Math.PI*(1.8*t+.31*k));
+function signal(rate,sensor){
+ const W=Math.max(280,el('signal').clientWidth),row=W>700?42:32,l=34,X=t=>l+(W-l-8)*t/5,H=row*6+30;let s='';
+ ['ax','ay','az','gx','gy','gz'].forEach((n,k)=>{const on=sensor==='FUSION'||(sensor==='ACC')===(k<3),y=v=>row*(k+.5)-v*row*.4;
+  let p='';for(let i=0;i<=250;i++)p+=(i?'L':'M')+X(i/50).toFixed(1)+' '+y(wave(i/50,k)).toFixed(1);
+  s+='<g'+(on?'':' class="off"')+'><text x="0" y="'+(row*(k+.5)+5)+'">'+n+'</text><path class="wave" d="'+p+'"/>';
+  if(on)for(let i=0;i<5*rate;i++)s+='<circle cx="'+X(i/rate).toFixed(1)+'" cy="'+y(wave(i/rate,k)).toFixed(1)+'" r="'+(W>700?(rate===20?3:4.2):(rate===20?1.6:2.8))+'"/>';
+  s+='</g>'});
+ for(let t=0;t<=5;t++)s+='<text x="'+X(t)+'" y="'+(H-6)+'" text-anchor="'+(t===5?'end':t?'middle':'start')+'">'+t+(t===5||!t?' s':'')+'</text>';
+ el('signal').innerHTML='<svg role="img" aria-label="Schematic signals from six sensor axes sampled at '+rate+' Hz" viewBox="0 0 '+W+' '+H+'" style="height:'+H+'px">'+s+'</svg>';
+}
+el('meters').innerHTML=['Readings per window','Computation','Macro F1'].map((t,i)=>'<div class="meter"><b>'+t+'</b><i aria-hidden="true"><u></u></i><span></span></div>').join('');
+function desk(){
+ const rate=+chosen('rate'),sensor=chosen('sensor'),d=data.designs.find(r=>r.rate_hz===rate&&r.sensor===sensor),reads=5*rate*(sensor==='FUSION'?6:3);
+ signal(rate,sensor);
+ [[reads/600,int(reads),'of 600'],[d.macs/data.reference.macs,int(d.macs),'MACs, '+pct(d.macs/data.reference.macs,1)],[d.oof_f1/data.reference.f1,pct(d.oof_f1),'vs '+pct(data.reference.f1)]].forEach(([w,a,b],i)=>{
+  const m=el('meters').children[i];m.querySelector('u').style.width=Math.min(100,100*w)+'%';m.querySelector('span').innerHTML='<strong>'+a+'</strong> '+b});
+}
+choice('rate','Sampling rate, INT8 weights',RATES.map(r=>[r,r+' Hz']),desk,5);
+choice('sensor','Sensors',[['FUSION','Both'],['ACC','Accelerometer'],['GYRO','Gyroscope']],desk);
+desk();addEventListener('resize',()=>signal(+chosen('rate'),chosen('sensor')));
+
+el('key1').innerHTML=sensorKey();chart('rates','Macro F1 by sampling rate for three sensor inputs',W=>rateChart(data.designs,W));
+el('key2').innerHTML=gapKey;chart('folds','Validation and test macro F1 in five folds',W=>gapChart(data.folds.map(f=>[f.fusion5_val,f.fusion5_f1]),W));
+chart('gain','Gain from the gyroscope at four sampling rates',W=>gainChart(data.gain,data.gain_folds,W));
+el('key4').innerHTML=lineKey;chart('turn','Macro F1 as the watch turns by up to 90 degrees',W=>disturbChart(data.rotation,['None','15°','30°','45°','90°'],'Watch rotation',W));
+let from=0;el('people').innerHTML=data.folds.map((f,i)=>{let s='';for(let p=0;p<51;p++){const k=(p-from+51)%51;s+='<s'+(k<f.test_people?' class="t"':k<f.test_people+8?' class="v"':'')+'></s>'}from+=f.test_people;return '<span>Fold '+(i+1)+'</span><div>'+s+'</div>'}).join('');
+el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(el('bib').textContent);el('copy').textContent='Citation copied'}catch{getSelection().selectAllChildren(el('bib'));el('copy').textContent='Citation selected'}setTimeout(()=>el('copy').textContent='Copy citation',2200)};
+</script></body></html>

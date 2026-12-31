@@ -1,17 +1,16 @@
-"""Render the interactive extensions page from aggregate results only."""
+"""Render the interactive sensors and robustness page from aggregate results only."""
 
-import json
 import pandas as pd
+
+from scripts.pages import render as fill
 from validation.protocol import ROOT
 from .protocol import OUT
 
-TABLES = ("gyroscope", "gyroscope_tradeoff", "robustness", "windows")
+TABLES = ("gyroscope", "gyroscope_folds", "gyroscope_activities", "gyroscope_tradeoff", "robustness", "windows")
 
 
 def render():
-    data = {k: pd.read_csv(OUT / f"{k}.csv").to_dict("records") for k in TABLES}
-    template = (ROOT / "docs/templates/extensions.html.in").read_text()
-    return template.replace("__DATA__", json.dumps(data, allow_nan=False, separators=(",", ":")))
+    return fill("extensions", {k: pd.read_csv(OUT / f"{k}.csv").to_dict("records") for k in TABLES})
 
 
 if __name__ == "__main__":

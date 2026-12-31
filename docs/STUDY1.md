@@ -1,8 +1,8 @@
 # Study 1 · Single participant split
 
-[Project overview](../README.md) · [Interactive demo](https://medorys.github.io/TinyStride/) · [Technical report](../report/TinyStride_Technical_Report.pdf) · [All figures](FIGURES.md)
+[Project overview](../README.md) · [Design explorer](https://medorys.github.io/TinyStride/explorer.html) · [Technical report](../report/TinyStride_Technical_Report.pdf) · [All figures](FIGURES.md)
 
-**[Launch the interactive demo ↗](https://medorys.github.io/TinyStride/)** · Adjust the compute budget, compare 36 designs and export your results directly in the browser.
+**[Open the design explorer ↗](https://medorys.github.io/TinyStride/explorer.html)** · Adjust the compute budget, compare 36 designs and export your results directly in the browser.
 
 **How much computation can a wrist classifier save while preserving recognition performance?** On five WISDM activities, a 5 Hz model using both sensors and INT8 weights required **75.3% fewer multiply–accumulates** per window than the 20 Hz FP32 reference. Its test macro F1 was **0.808**, compared with **0.802** for the reference.
 

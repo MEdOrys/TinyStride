@@ -1,10 +1,15 @@
-"""Build a standalone, offline design explorer from the same CSV as the paper."""
-from pathlib import Path
+"""Build the design explorer from the same table as the technical report."""
+
 import pandas as pd
 
-root = Path(__file__).resolve().parents[1]
-summary = pd.read_csv(root / "results/summary.csv")
-assert len(summary) == 36 and summary.selected.sum() == 1
-template = (root / "docs/templates/explorer.html.in").read_text()
-html = template.replace("__SUMMARY__", summary.to_json(orient="records", double_precision=15))
-(root / "docs/index.html").write_text(html)
+from .pages import DOCS, ROOT, render as fill
+
+
+def render():
+    summary = pd.read_csv(ROOT / "results/summary.csv")
+    assert len(summary) == 36 and summary.selected.sum() == 1
+    return fill("explorer", summary.to_json(orient="records", double_precision=15))
+
+
+if __name__ == "__main__":
+    (DOCS / "explorer.html").write_text(render())

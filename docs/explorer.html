@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TinyStride | Design explorer</title>
+<meta name="description" content="Compare 36 wrist activity classifiers under a compute budget.">
+<meta property="og:title" content="TinyStride | Design explorer"><meta property="og:description" content="Compare 36 wrist activity classifiers under a compute budget."><meta property="og:type" content="website">
+<meta property="og:url" content="https://medorys.github.io/TinyStride/explorer.html"><meta property="og:image" content="https://medorys.github.io/TinyStride/assets/social.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f2a38'/%3E%3Cpath d='M5 19c3-11 6-11 9-2s6 9 13-6' fill='none' stroke='%2383d8c5' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"Source Serif 4";src:url(assets/fonts/source-serif-4.woff2) format("woff2");font-weight:200 900;font-display:swap}
+@font-face{font-family:"Source Sans 3";src:url(assets/fonts/source-sans-3.woff2) format("woff2");font-weight:200 900;font-display:swap}
+/* Colour marks the sensor input, as in every figure of the project. Interface parts stay in ink. */
+:root{color-scheme:light dark;
+--paper:#fff;--panel:#f1f5f6;--ink:#142f40;--soft:#4a6170;--line:#dbe4e7;--edge:#7f949d;--faint:#a9b8be;
+--fusion:#00786b;--acc:#b4501e;--gyro:#4a5a8c;--grey:#7b8a92;--heat:.6%;
+--deep:#0f2a38;--deepline:#2c4b5a;--deepink:#eef5f5;--deepsoft:#a9c0c8;--mint:#83d8c5;--unlit:#31525f;
+--serif:"Source Serif 4",Georgia,serif;--sans:"Source Sans 3",system-ui,sans-serif;--gut:clamp(18px,4.4vw,64px)}
+@media(prefers-color-scheme:dark){:root{--paper:#0e1a22;--panel:#16262f;--ink:#e6eff0;--soft:#a9bbc3;--line:#263a45;--edge:#64808c;--faint:#4c626d;
+--fusion:#4cc3b1;--acc:#f2915f;--gyro:#9aaae0;--grey:#8397a0;--heat:.42%;--deep:#122e3c}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:24px}
+body{margin:0;color:var(--ink);background:var(--paper);font:400 17px/1.55 var(--sans);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1320px;margin:0 auto;padding:0 var(--gut)}
+h1,h2,h3,p,figure,dl,dd,ol{margin:0}
+h1,h2{font-family:var(--serif);font-weight:560;text-wrap:balance}
+h1{font-size:clamp(34px,4.4vw,56px);line-height:1.08;letter-spacing:-.018em}
+h2{font-size:clamp(25px,2.4vw,32px);line-height:1.18;letter-spacing:-.01em}
+h3{font-size:18px;line-height:1.3;font-weight:650}
+p{max-width:74ch}.soft,figcaption,.note{color:var(--soft)}
+.note,figcaption{font-size:15.5px;line-height:1.5;max-width:86ch}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:var(--edge)}a:hover{text-decoration-color:currentColor;text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:var(--paper);padding:10px 14px;z-index:9}
+
+.top{border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:0 32px;flex-wrap:wrap;min-height:68px}
+.brand{font:600 24px var(--serif);letter-spacing:-.01em;text-decoration:none;padding:10px 0}
+.top nav{display:flex;flex-wrap:wrap;gap:0 26px;font-size:16px}
+.top nav a{display:flex;align-items:center;min-height:44px;text-decoration:none;color:var(--soft);box-shadow:inset 0 -2px transparent}
+.top nav a:hover{color:var(--ink)}.top nav a[aria-current]{color:var(--ink);font-weight:620;box-shadow:inset 0 -2px var(--ink)}
+
+.head{padding:clamp(34px,5vw,72px) 0 clamp(26px,3.4vw,46px);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px clamp(28px,6vw,96px);align-items:end}
+.head p{font-size:18.5px;color:var(--soft)}
+.part{border-top:1px solid var(--line);padding:clamp(30px,4vw,56px) 0}
+.part>h2,.part>.bar h2{margin-bottom:10px}.part>p{margin-bottom:8px}
+.bar{display:flex;justify-content:space-between;align-items:flex-end;gap:14px 28px;flex-wrap:wrap;margin-bottom:18px}
+.controls{display:flex;flex-wrap:wrap;gap:16px 32px;margin:20px 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px clamp(28px,5vw,72px)}
+figure h3{margin-bottom:2px}figure .note{margin-bottom:10px}figcaption{margin-top:10px}
+
+/* Controls */
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+fieldset{border:0;margin:0;padding:0;min-width:0}legend,.lab{font-size:15px;font-weight:620;padding:0;margin-bottom:7px}
+.seg{display:flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--panel);border-radius:6px;width:max-content;max-width:100%}
+.seg label{position:relative;display:flex;align-items:center;min-height:38px;padding:4px 14px;border-radius:3px;font-size:16px;white-space:nowrap;cursor:pointer}
+.seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;width:100%;height:100%}
+.seg label:hover{background:var(--line)}.seg label:has(:checked){background:var(--ink);color:var(--paper)}
+.seg label:has(:focus-visible){outline:3px solid var(--acc);outline-offset:2px;z-index:1}
+.btn{min-height:44px;background:none;border:1px solid var(--edge);border-radius:4px;padding:6px 16px;font-size:16px}.btn:hover{border-color:var(--ink);background:var(--panel)}
+@media(pointer:coarse){.seg label,input[type=number],th button,td button{min-height:44px!important}}
+
+/* Charts are drawn at their real size, so type stays readable on a phone */
+.chart{position:relative;min-height:120px}.chart svg{display:block;width:100%;overflow:visible}
+.chart text{font:400 14px var(--sans);fill:var(--soft)}.chart text.strong{font-weight:620;fill:var(--ink)}.chart .axis{fill:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:15px;list-style:none;padding:0;margin:0 0 6px}.key li{display:flex;align-items:center;gap:8px}.key svg{width:30px;height:14px;flex:none}
+#tip{position:absolute;pointer-events:none;z-index:8;background:var(--ink);color:var(--paper);font-size:15px;line-height:1.4;padding:8px 12px;border-radius:4px;max-width:280px;white-space:pre-line}
+
+/* Tables */
+.scroll{overflow:auto;border-top:1.5px solid var(--ink);border-bottom:1px solid var(--ink)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:16px;white-space:nowrap}
+th,td{text-align:right;padding:9px 14px;border-bottom:1px solid var(--line)}tr:last-child td{border-bottom:0}
+th{font-weight:620;font-size:15px;background:var(--paper);vertical-align:bottom}
+th:first-child,td:first-child,th.l,td.l{text-align:left}th:first-child,td:first-child{padding-left:4px}
+thead th{position:sticky;top:0;z-index:2;border-bottom-color:var(--edge)}
+th button{background:none;border:0;padding:0;font-weight:inherit;min-height:28px;text-decoration:underline dotted var(--edge);text-underline-offset:4px}th[aria-sort] button{text-decoration:none}
+th[aria-sort=ascending] button::after{content:" ↑"}th[aria-sort=descending] button::after{content:" ↓"}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:9px;background:var(--grey)}.dot.ACC{background:var(--acc);border-radius:1px}.dot.GYRO{background:var(--gyro);clip-path:polygon(50% 0,100% 100%,0 100%);border-radius:0;height:10px;width:11px;margin-left:-1px}.dot.FUSION{background:var(--fusion)}
+.heat td:not(:first-child){text-align:center;background:color-mix(in srgb,var(--fusion) calc(var(--p)*var(--heat)),var(--paper));border-bottom-color:var(--paper);border-left:1px solid var(--paper)}.heat th:not(:first-child){text-align:center}
+
+/* Headline numbers */
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px clamp(20px,4vw,56px);margin:6px 0 34px}
+.nums div{border-top:1.5px solid var(--ink);padding-top:10px}.nums dt{font-size:16px}.nums dd{color:var(--soft);font-size:15.5px}.nums dd:first-of-type{font:560 clamp(30px,3.2vw,42px)/1.15 var(--serif);color:var(--ink);letter-spacing:-.015em}
+
+.foot{background:var(--deep);color:var(--deepsoft);margin-top:clamp(24px,4vw,56px);font-size:16px}
+.foot .wrap{padding-top:34px;padding-bottom:40px;display:grid;grid-template-columns:1fr 2fr;gap:18px 48px}
+.foot b{font:600 22px var(--serif);color:var(--deepink)}.foot p+p{margin-top:8px}.foot a{color:var(--deepink)}
+.foot .links{display:flex;flex-wrap:wrap;gap:0 24px;margin-bottom:8px}.foot .links a{display:flex;align-items:center;min-height:40px}
+@media(max-width:860px){.head,.two,.foot .wrap{grid-template-columns:minmax(0,1fr)}
+.top .wrap{padding-top:8px}.top nav{gap:0 22px}.chart text{font-size:13.5px}
+.scroll th:first-child,.scroll td:first-child{position:sticky;left:0;background:var(--paper);z-index:1}.scroll thead th:first-child{z-index:3}}
+@media(max-width:560px){.heat th,.heat td{padding:9px 4px;font-size:13.5px}.nums{grid-template-columns:minmax(0,1fr);gap:16px}.seg{width:100%}.seg label{flex:1 1 auto;justify-content:center;padding:4px 9px}.controls{gap:16px}.controls fieldset{width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media print{.top nav,.controls,.btn{display:none}}
+
+.work{display:grid;grid-template-columns:290px minmax(0,1fr);gap:36px clamp(30px,4.6vw,72px);align-items:start;border-top:1px solid var(--line);padding-top:30px}
+form{display:grid;gap:24px;position:sticky;top:24px}
+.limit label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:16px;font-weight:620}
+input[type=number]{width:104px;min-height:40px;padding:4px 9px;text-align:right;background:none;border:1px solid var(--edge);border-radius:4px;appearance:textfield;-moz-appearance:textfield}
+input::-webkit-inner-spin-button{display:none}input:invalid{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+input[type=range]{width:100%;height:32px;margin:4px 0 0;accent-color:var(--ink);display:block;cursor:pointer}
+form .seg{display:grid;grid-template-columns:1fr 1fr;width:100%}form .seg label{justify-content:center;padding:4px 6px}
+#answer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 28px;align-items:end;border-bottom:1.5px solid var(--ink);padding-bottom:14px;margin-bottom:6px}
+#answer h2{font-size:clamp(26px,2.7vw,36px)}#role{font-size:16px;color:var(--soft)}#status{color:var(--soft);font-size:16px;text-align:right;max-width:38ch;white-space:pre-line}
+#back{grid-column:1/-1;justify-self:start}
+#stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 28px;padding:14px 0 6px;min-height:104px}
+#stats strong{display:block;font:560 30px/1.2 var(--serif);letter-spacing:-.01em}#stats small{display:block;font-size:15px;color:var(--soft)}
+.view{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:34px clamp(28px,3.6vw,56px);margin-top:26px}
+.view h3{margin-bottom:6px}
+.hit{cursor:pointer;fill:transparent;stroke:none}
+#classes{display:grid;gap:11px;margin:14px 0}#classes>div{display:grid;grid-template-columns:74px 1fr 46px;gap:12px;align-items:center;font-size:16px}#classes>div>:last-child{text-align:right}
+.gauge{position:relative;height:14px;background:var(--line)}.gauge i{position:absolute;inset:0 auto 0 0;transition:width .3s}.gauge u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.input{margin-top:38px}.input .bar{margin-bottom:10px}
+.matrix{display:grid;grid-template-columns:auto 1fr;gap:0 12px;background:var(--deep);color:var(--deepsoft);padding:18px 20px 10px;border-radius:4px;font-size:14px}
+.axes{display:grid;grid-template-rows:repeat(6,1fr);align-items:center;line-height:1}#grid{width:100%;height:120px;display:block}#grid rect{fill:var(--unlit);transition:fill .3s}#grid .lit{fill:var(--mint)}
+.time{grid-column:2;display:flex;justify-content:space-between;padding-top:6px}
+.table{margin-top:clamp(40px,5vw,68px)}#designs{max-height:620px}
+#rows button{background:none;border:0;padding:0;min-height:28px;text-align:left}#rows tr{cursor:pointer}#rows tr:hover td{background:var(--panel)}
+#rows tr.no td{color:var(--soft)}#rows tr.chosen td{font-weight:620;background:var(--panel)}#rows tr.pinned td{background:var(--panel)}#rows tr.chosen td:first-child{box-shadow:inset 4px 0 var(--ink)}#rows tr.pinned td:first-child{box-shadow:inset 4px 0 var(--edge)}
+#rows td:first-child,#designs th:first-child{padding-left:14px}
+@media(max-width:1080px){.view{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.work{grid-template-columns:minmax(0,1fr)}form{position:static}form .seg{display:flex}form .seg label{flex:1 1 auto}#answer{grid-template-columns:minmax(0,1fr)}#status{text-align:left;max-width:none}}
+@media(max-width:560px){#stats{grid-template-columns:1fr 1fr}form .seg{display:grid}#grid{height:96px}.matrix{padding:14px 12px 8px}}
+</style></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap"><a class="brand" href="index.html">TinyStride</a><nav aria-label="Site"><a href="index.html">Overview</a><a href="explorer.html" aria-current="page">Design explorer</a><a href="validation.html">Five-fold validation</a><a href="extensions.html">Sensors and robustness</a><a href="https://github.com/MEdOrys/TinyStride">GitHub</a></nav></div></header>
+<main id="main"><div class="wrap">
+<div class="head"><h1>Find the lightest model that is still accurate enough</h1>
+<p>Set the limits your device allows. The explorer ranks 36 designs from the original split of 35 training, 8 validation and 8 test people. Each result averages three training seeds.</p></div>
+<div class="work">
+<form id="settings">
+<div class="limit"><label>MACs per window<input type="number" id="cap" required min="0" step="1" value="100000"></label><input type="range" data-for="cap" aria-label="MACs per window slider" min="0" max="135000" step="1000" value="100000"></div>
+<div class="limit"><label>File limit (KiB)<input type="number" id="size" required min="0" step="any" value="32"></label><input type="range" data-for="size" aria-label="File limit slider" min="0" max="32" step="0.5" value="32"></div>
+<div class="limit"><label>Allowed F1 drop<input type="number" id="loss" required min="0" max="1" step="any" value="0.02"></label><input type="range" data-for="loss" aria-label="Allowed F1 drop slider" min="0" max="0.2" step="0.005" value="0.02"></div>
+<fieldset><legend>Sensors</legend><div class="seg"><label><input type="radio" name="sensor" value="" checked>All</label><label><input type="radio" name="sensor" value="FUSION">Both</label><label><input type="radio" name="sensor" value="ACC">Accelerometer</label><label><input type="radio" name="sensor" value="GYRO">Gyroscope</label></div></fieldset>
+<fieldset><legend>Number format</legend><div class="seg"><label><input type="radio" name="precision" value="" checked>All</label><label><input type="radio" name="precision" value="INT8">INT8</label><label><input type="radio" name="precision" value="FP16">FP16</label><label><input type="radio" name="precision" value="FP32">FP32</label></div></fieldset>
+<button type="button" id="reset" class="btn">Reset to the published limits</button></form>
+<div>
+<div aria-live="polite"><div id="answer"><div><p id="role"></p><h2 id="choice"></h2></div><p id="status"></p><button type="button" class="btn" id="back" hidden>Back to the selected design</button></div><div id="stats"></div></div>
+<div class="view"><figure><h3>Validation score against computation</h3><div class="chart" id="plot"></div>
+<figcaption>Filled marks meet every limit. The ring marks the design shown above. Dashed lines show the MAC limit and the F1 floor when they are in range. Lines join 2, 5, 10 and 20 Hz. Select a mark or a table row to inspect that design.</figcaption></figure>
+<div id="results"><h3>Test F1 by activity</h3><div id="classes"></div><p id="interval" class="note"></p></div></div>
+<div class="input"><div class="bar"><h3>What the model reads in one window</h3><p id="reads" class="soft"></p></div>
+<div class="matrix" aria-hidden="true"><div class="axes"><span>ax</span><span>ay</span><span>az</span><span>gx</span><span>gy</span><span>gz</span></div><svg id="grid" viewBox="0 0 996 120" preserveAspectRatio="none"></svg><div class="time"><span>0 s</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5 s</span></div></div></div>
+</div></div>
+<section class="table"><div class="bar"><div><h2>All designs in rank order</h2><p class="note" style="margin-top:8px">Designs that meet every limit come first, ordered by MACs, file size and then higher validation F1. The reference uses both sensors at 20 Hz with FP32. Test scores never decide eligibility.</p></div><button type="button" id="export" class="btn">Download filtered CSV</button></div>
+<div class="scroll" id="designs" tabindex="0" role="region" aria-label="Design comparison table"><table><thead><tr><th scope="col">Sensors</th><th scope="col">Rate</th><th scope="col">Format</th><th scope="col">MACs</th><th scope="col">KiB</th><th scope="col">Validation F1</th><th scope="col">Test F1</th><th scope="col">95% CI</th><th scope="col">Eligible</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="note" style="margin-top:12px">Intervals use 2,000 participant bootstrap samples over eight test people. The <a href="validation.html">five-fold study</a> tests the same 36 designs on all 51.</p></section>
+</div></main>
+<footer class="foot"><div class="wrap"><b>TinyStride</b><div>
+<p class="links"><a href="https://github.com/MEdOrys/TinyStride">Code</a><a href="https://github.com/MEdOrys/TinyStride/tree/main/results">Result tables</a><a href="https://github.com/MEdOrys/TinyStride/blob/main/report/TinyStride_Technical_Report.pdf">Technical report</a><a href="https://github.com/MEdOrys/TinyStride/blob/main/poster/TinyStride_Yilin_Wang.pdf">Poster</a></p>
+<p>Data: G. Weiss (2019), <a href="https://doi.org/10.24432/C5HK59">WISDM Smartphone and Smartwatch Activity and Biometrics Dataset</a>, UCI Machine Learning Repository, CC BY 4.0.</p>
+<p>These pages hold aggregate results only. MACs are multiply–accumulates in convolution and dense layers. Device energy was not measured.</p></div></div></footer>
+<script>
+const data=[{"sensor":"ACC","rate_hz":2,"precision":"FP16","seeds":3,"val_f1":0.814458349901552,"test_f1":0.730348833230309,"test_f1_sd":0.005892331892799,"ci_low":0.596176139847917,"ci_high":0.835401288142626,"test_accuracy":0.72972972972973,"macs":10672,"params":2501,"size_bytes":10992.0,"weight_bytes":4874.0,"peak_activation_bytes":960,"latency_us":1.576,"agreement_vs_fp32":0.999602543720191,"f1_Walking":0.73435737941,"f1_Jogging":0.860290304859641,"f1_Stairs":0.695137591508986,"f1_Sitting":0.681097820047717,"f1_Standing":0.680861070325201,"pareto":true,"feasible":false,"selected":false},{"sensor":"ACC","rate_hz":2,"precision":"FP32","seeds":3,"val_f1":0.81458210472376,"test_f1":0.729946927467563,"test_f1_sd":0.006586929614014,"ci_low":0.595087324215249,"ci_high":0.835401288142626,"test_accuracy":0.72933227344992,"macs":10672,"params":2501,"size_bytes":14104.0,"weight_bytes":9748.0,"peak_activation_bytes":960,"latency_us":1.498,"agreement_vs_fp32":1.0,"f1_Walking":0.734167821761728,"f1_Jogging":0.859850883504611,"f1_Stairs":0.695137591508986,"f1_Sitting":0.680152325053279,"f1_Standing":0.680426015509208,"pareto":true,"feasible":false,"selected":false},{"sensor":"ACC","rate_hz":2,"precision":"INT8","seeds":3,"val_f1":0.814108186793985,"test_f1":0.729355985909716,"test_f1_sd":0.004083810782807,"ci_low":0.595468609645326,"ci_high":0.836404676213998,"test_accuracy":0.728934817170111,"macs":10672,"params":2501,"size_bytes":9040.0,"weight_bytes":2644.0,"peak_activation_bytes":240,"latency_us":1.5915,"agreement_vs_fp32":0.980524642289348,"f1_Walking":0.732724095388174,"f1_Jogging":0.861086728388032,"f1_Stairs":0.689158102161093,"f1_Sitting":0.680846781242993,"f1_Standing":0.68296422236829,"pareto":true,"feasible":false,"selected":false},{"sensor":"ACC","rate_hz":5,"precision":"FP16","seeds":3,"val_f1":0.920111913746877,"test_f1":0.814439256318486,"test_f1_sd":0.02398756442649,"ci_low":0.707072577418978,"ci_high":0.903044640001179,"test_accuracy":0.814255431902491,"macs":25024,"params":2501,"size_bytes":10992.0,"weight_bytes":4874.0,"peak_activation_bytes":2368,"latency_us":1.7105,"agreement_vs_fp32":0.999735029146794,"f1_Walking":0.846207249352331,"f1_Jogging":0.967303845630602,"f1_Stairs":0.82198055710372,"f1_Sitting":0.696261240906472,"f1_Standing":0.740443388599304,"pareto":false,"feasible":false,"selected":false},{"sensor":"ACC","rate_hz":5,"precision":"FP32","seeds":3,"val_f1":0.919874155679734,"test_f1":0.814419744100484,"test_f1_sd":0.0239703324064,"ci_low":0.707069640252709,"ci_high":0.903044640001179,"test_accuracy":0.814255431902491,"macs":25024,"params":2501,"size_bytes":14104.0,"weight_bytes":9748.0,"peak_activation_bytes":2368,"latency_us":2.0265,"agreement_vs_fp32":1.0,"f1_Walking":0.846287685379949,"f1_Jogging":0.967303845630602,"f1_Stairs":0.821584153302324,"f1_Sitting":0.696261240906472,"f1_Standing":0.740661795283075,"pareto":false,"feasible":false,"selected":false},{"sensor":"ACC","rate_hz":5,"precision":"INT8","seeds":3,"val_f1":0.920303589171577,"test_f1":0.813766883339547,"test_f1_sd":0.024908846610194,"ci_low":0.706694914704521,"ci_high":0.90195462834403,"test_accuracy":0.813593004769475,"macs":25024,"params":2501,"size_bytes":9040.0,"weight_bytes":2644.0,"peak_activation_bytes":592,"latency_us":1.1095,"agreement_vs_fp32":0.991520932697403,"f1_Walking":0.841956839915647,"f1_Jogging":0.967667723133945,"f1_Stairs":0.816711249159644,"f1_Sitting":0.699486746265399,"f1_Standing":0.743011858223101,"pareto":true,"feasible":false,"selected":false},{"sensor":"ACC","rate_hz":10,"precision":"FP16","seeds":3,"val_f1":0.939254584896796,"test_f1":0.816224867562014,"test_f1_sd":0.014597764242132,"ci_low":0.706257633200074,"ci_high":0.899426343556382,"test_accuracy":0.815712771595125,"macs":50992,"params":2501,"size_bytes":10992.0,"weight_bytes":4874.0,"peak_activation_bytes":4800,"latency_us":2.6,"agreement_vs_fp32":1.0,"f1_Walking":0.818676161969424,"f1_Jogging":0.994810739246691,"f1_Stairs":0.823880123300802,"f1_Sitting":0.706448377373105,"f1_Standing":0.737308935920047,"pareto":true,"feasible":true,"selected":false},{"sensor":"ACC","rate_hz":10,"precision":"FP32","seeds":3,"val_f1":0.939254584896796,"test_f1":0.816224867562014,"test_f1_sd":0.014597764242132,"ci_low":0.706257633200074,"ci_high":0.899426343556382,"test_accuracy":0.815712771595125,"macs":50992,"params":2501,"size_bytes":14104.0,"weight_bytes":9748.0,"peak_activation_bytes":4800,"latency_us":2.733,"agreement_vs_fp32":1.0,"f1_Walking":0.818676161969424,"f1_Jogging":0.994810739246691,"f1_Stairs":0.823880123300802,"f1_Sitting":0.706448377373105,"f1_Standing":0.737308935920047,"pareto":false,"feasible":true,"selected":false},{"sensor":"ACC","rate_hz":10,"precision":"INT8","seeds":3,"val_f1":0.93909677949876,"test_f1":0.816786246257814,"test_f1_sd":0.013911365889726,"ci_low":0.705963849978737,"ci_high":0.899898777963205,"test_accuracy":0.816242713301537,"macs":50992,"params":2501,"size_bytes":9040.0,"weight_bytes":2644.0,"peak_activation_bytes":1200,"latency_us":2.4815,"agreement_vs_fp32":0.989003709591945,"f1_Walking":0.81768111056632,"f1_Jogging":0.995157614290335,"f1_Stairs":0.821847772645286,"f1_Sitting":0.710191074115507,"f1_Standing":0.739053659671621,"pareto":true,"feasible":true,"selected":false},{"sensor":"ACC","rate_hz":20,"precision":"FP16","seeds":3,"val_f1":0.927489259783664,"test_f1":0.766393625827182,"test_f1_sd":0.006567581785311,"ci_low":0.628850298114783,"ci_high":0.868060032682607,"test_accuracy":0.76510333863275,"macs":101392,"params":2501,"size_bytes":10992.0,"weight_bytes":4874.0,"peak_activation_bytes":9600,"latency_us":4.389,"agreement_vs_fp32":0.999867514573397,"f1_Walking":0.685191454971588,"f1_Jogging":0.994509434189301,"f1_Stairs":0.711547661654195,"f1_Sitting":0.705038284743358,"f1_Standing":0.735681293577465,"pareto":false,"feasible":false,"selected":false},{"sensor":"ACC","rate_hz":20,"precision":"FP32","seeds":3,"val_f1":0.92772281734502,"test_f1":0.766520944946978,"test_f1_sd":0.006715402651389,"ci_low":0.628967258739845,"ci_high":0.868066397973854,"test_accuracy":0.765235824059353,"macs":101392,"params":2501,"size_bytes":14104.0,"weight_bytes":9748.0,"peak_activation_bytes":9600,"latency_us":4.456,"agreement_vs_fp32":1.0,"f1_Walking":0.68560975659297,"f1_Jogging":0.994509434189301,"f1_Stairs":0.711547661654195,"f1_Sitting":0.705038284743358,"f1_Standing":0.735899587555064,"pareto":false,"feasible":false,"selected":false},{"sensor":"ACC","rate_hz":20,"precision":"INT8","seeds":3,"val_f1":0.92835352347638,"test_f1":0.768755639887657,"test_f1_sd":0.00626128912302,"ci_low":0.630834812938219,"ci_high":0.868368094785487,"test_accuracy":0.767488076311606,"macs":101392,"params":2501,"size_bytes":9040.0,"weight_bytes":2644.0,"peak_activation_bytes":2400,"latency_us":3.438,"agreement_vs_fp32":0.983041865394806,"f1_Walking":0.697405539640457,"f1_Jogging":0.993480289807655,"f1_Stairs":0.711279615168209,"f1_Sitting":0.704546936261225,"f1_Standing":0.737065818560736,"pareto":false,"feasible":false,"selected":false},{"sensor":"FUSION","rate_hz":2,"precision":"FP16","seeds":3,"val_f1":0.846136075840131,"test_f1":0.724680017095153,"test_f1_sd":0.007820547194577,"ci_low":0.596645476058365,"ci_high":0.825452896804115,"test_accuracy":0.721250662427133,"macs":13072,"params":2741,"size_bytes":11472.0,"weight_bytes":5354.0,"peak_activation_bytes":960,"latency_us":1.094,"agreement_vs_fp32":0.999735029146794,"f1_Walking":0.688865317858877,"f1_Jogging":0.839213198507634,"f1_Stairs":0.729902016749999,"f1_Sitting":0.694276607610553,"f1_Standing":0.671142944748702,"pareto":true,"feasible":false,"selected":false},{"sensor":"FUSION","rate_hz":2,"precision":"FP32","seeds":3,"val_f1":0.846136075840131,"test_f1":0.724517213745589,"test_f1_sd":0.007581412862046,"ci_low":0.59624037293095,"ci_high":0.825452896804115,"test_accuracy":0.72111817700053,"macs":13072,"params":2741,"size_bytes":15064.0,"weight_bytes":10708.0,"peak_activation_bytes":960,"latency_us":1.038,"agreement_vs_fp32":1.0,"f1_Walking":0.688865317858877,"f1_Jogging":0.839213198507634,"f1_Stairs":0.729651600499583,"f1_Sitting":0.693520914487666,"f1_Standing":0.671335037374186,"pareto":false,"feasible":false,"selected":false},{"sensor":"FUSION","rate_hz":2,"precision":"INT8","seeds":3,"val_f1":0.845032052712552,"test_f1":0.722065353750546,"test_f1_sd":0.007315361246769,"ci_low":0.596026090641132,"ci_high":0.822975311726511,"test_accuracy":0.718733439321674,"macs":13072,"params":2741,"size_bytes":9280.0,"weight_bytes":2884.0,"peak_activation_bytes":240,"latency_us":1.538,"agreement_vs_fp32":0.985426603073662,"f1_Walking":0.687156647203644,"f1_Jogging":0.836457585027812,"f1_Stairs":0.724600859770088,"f1_Sitting":0.691420827653404,"f1_Standing":0.670690849097783,"pareto":true,"feasible":false,"selected":false},{"sensor":"FUSION","rate_hz":5,"precision":"FP16","seeds":3,"val_f1":0.928647866961951,"test_f1":0.807904772319493,"test_f1_sd":0.028219140800987,"ci_low":0.682519913471234,"ci_high":0.897519406011853,"test_accuracy":0.807896131425543,"macs":31024,"params":2741,"size_bytes":11472.0,"weight_bytes":5354.0,"peak_activation_bytes":2368,"latency_us":1.421,"agreement_vs_fp32":1.0,"f1_Walking":0.822494984146865,"f1_Jogging":0.95435454862171,"f1_Stairs":0.75768634463877,"f1_Sitting":0.736421187449875,"f1_Standing":0.768566796740243,"pareto":true,"feasible":true,"selected":false},{"sensor":"FUSION","rate_hz":5,"precision":"FP32","seeds":3,"val_f1":0.928647866961951,"test_f1":0.807904772319493,"test_f1_sd":0.028219140800987,"ci_low":0.682519913471234,"ci_high":0.897519406011853,"test_accuracy":0.807896131425543,"macs":31024,"params":2741,"size_bytes":15064.0,"weight_bytes":10708.0,"peak_activation_bytes":2368,"latency_us":1.8965,"agreement_vs_fp32":1.0,"f1_Walking":0.822494984146865,"f1_Jogging":0.95435454862171,"f1_Stairs":0.75768634463877,"f1_Sitting":0.736421187449875,"f1_Standing":0.768566796740243,"pareto":false,"feasible":true,"selected":false},{"sensor":"FUSION","rate_hz":5,"precision":"INT8","seeds":3,"val_f1":0.927712167011343,"test_f1":0.808089814340196,"test_f1_sd":0.028283282873976,"ci_low":0.684048621210043,"ci_high":0.897002848015197,"test_accuracy":0.808161102278749,"macs":31024,"params":2741,"size_bytes":9280.0,"weight_bytes":2884.0,"peak_activation_bytes":592,"latency_us":1.902,"agreement_vs_fp32":0.993905670376259,"f1_Walking":0.823544111501739,"f1_Jogging":0.954757246698827,"f1_Stairs":0.757923362516285,"f1_Sitting":0.736417159667113,"f1_Standing":0.76780719131702,"pareto":true,"feasible":true,"selected":true},{"sensor":"FUSION","rate_hz":10,"precision":"FP16","seeds":3,"val_f1":0.938194688376728,"test_f1":0.819827152924778,"test_f1_sd":0.015137173504075,"ci_low":0.708488815196383,"ci_high":0.91076555069609,"test_accuracy":0.818229994700583,"macs":62992,"params":2741,"size_bytes":11472.0,"weight_bytes":5354.0,"peak_activation_bytes":4800,"latency_us":2.194,"agreement_vs_fp32":1.0,"f1_Walking":0.829354164794069,"f1_Jogging":0.997238044437203,"f1_Stairs":0.846696615483801,"f1_Sitting":0.707371012427298,"f1_Standing":0.718475927481518,"pareto":false,"feasible":true,"selected":false},{"sensor":"FUSION","rate_hz":10,"precision":"FP32","seeds":3,"val_f1":0.938432445687277,"test_f1":0.819827152924778,"test_f1_sd":0.015137173504075,"ci_low":0.708488815196383,"ci_high":0.91076555069609,"test_accuracy":0.818229994700583,"macs":62992,"params":2741,"size_bytes":15064.0,"weight_bytes":10708.0,"peak_activation_bytes":4800,"latency_us":2.959,"agreement_vs_fp32":1.0,"f1_Walking":0.829354164794069,"f1_Jogging":0.997238044437203,"f1_Stairs":0.846696615483801,"f1_Sitting":0.707371012427298,"f1_Standing":0.718475927481518,"pareto":false,"feasible":true,"selected":false},{"sensor":"FUSION","rate_hz":10,"precision":"INT8","seeds":3,"val_f1":0.93932767560649,"test_f1":0.819674577048585,"test_f1_sd":0.015759831961918,"ci_low":0.708898401595629,"ci_high":0.909618367943996,"test_accuracy":0.81809750927398,"macs":62992,"params":2741,"size_bytes":9280.0,"weight_bytes":2884.0,"peak_activation_bytes":1200,"latency_us":2.491,"agreement_vs_fp32":0.992580816110228,"f1_Walking":0.828004609319548,"f1_Jogging":0.997584897904128,"f1_Stairs":0.842744652145571,"f1_Sitting":0.709762216762217,"f1_Standing":0.720276509111461,"pareto":true,"feasible":true,"selected":false},{"sensor":"FUSION","rate_hz":20,"precision":"FP16","seeds":3,"val_f1":0.94484898249223,"test_f1":0.802417836155882,"test_f1_sd":0.015913054597801,"ci_low":0.667845729547865,"ci_high":0.905752324496018,"test_accuracy":0.802729199788023,"macs":125392,"params":2741,"size_bytes":11472.0,"weight_bytes":5354.0,"peak_activation_bytes":9600,"latency_us":4.764,"agreement_vs_fp32":0.999867514573397,"f1_Walking":0.767482917532509,"f1_Jogging":0.963134385324132,"f1_Stairs":0.836990085244907,"f1_Sitting":0.706136712858288,"f1_Standing":0.738345079819576,"pareto":true,"feasible":false,"selected":false},{"sensor":"FUSION","rate_hz":20,"precision":"FP32","seeds":3,"val_f1":0.94484898249223,"test_f1":0.802289577241944,"test_f1_sd":0.01570595440153,"ci_low":0.667689049996602,"ci_high":0.905513793282344,"test_accuracy":0.80259671436142,"macs":125392,"params":2741,"size_bytes":15064.0,"weight_bytes":10708.0,"peak_activation_bytes":9600,"latency_us":4.7635,"agreement_vs_fp32":1.0,"f1_Walking":0.767222408576348,"f1_Jogging":0.963134385324132,"f1_Stairs":0.836609299631377,"f1_Sitting":0.706136712858288,"f1_Standing":0.738345079819576,"pareto":false,"feasible":false,"selected":false},{"sensor":"FUSION","rate_hz":20,"precision":"INT8","seeds":3,"val_f1":0.944505747931188,"test_f1":0.805011553324844,"test_f1_sd":0.013971551114576,"ci_low":0.672084070099717,"ci_high":0.908117079801524,"test_accuracy":0.805511393746688,"macs":125392,"params":2741,"size_bytes":9280.0,"weight_bytes":2884.0,"peak_activation_bytes":2400,"latency_us":3.584,"agreement_vs_fp32":0.988473767885532,"f1_Walking":0.773821778062006,"f1_Jogging":0.961518310693364,"f1_Stairs":0.840085515135893,"f1_Sitting":0.707338568934799,"f1_Standing":0.742293593798158,"pareto":true,"feasible":false,"selected":false},{"sensor":"GYRO","rate_hz":2,"precision":"FP16","seeds":3,"val_f1":0.623211575419495,"test_f1":0.615805031190931,"test_f1_sd":0.009943434081076,"ci_low":0.536317907302671,"ci_high":0.688627319284443,"test_accuracy":0.623476417594065,"macs":10672,"params":2501,"size_bytes":10992.0,"weight_bytes":4874.0,"peak_activation_bytes":960,"latency_us":0.965,"agreement_vs_fp32":0.999602543720191,"f1_Walking":0.661491759236628,"f1_Jogging":0.677616427819499,"f1_Stairs":0.670537382450374,"f1_Sitting":0.609397087569074,"f1_Standing":0.459982498879079,"pareto":false,"feasible":false,"selected":false},{"sensor":"GYRO","rate_hz":2,"precision":"FP32","seeds":3,"val_f1":0.622981208311866,"test_f1":0.61625315458502,"test_f1_sd":0.010309090259253,"ci_low":0.536678421098687,"ci_high":0.689169256082357,"test_accuracy":0.623873873873874,"macs":10672,"params":2501,"size_bytes":14104.0,"weight_bytes":9748.0,"peak_activation_bytes":960,"latency_us":1.037,"agreement_vs_fp32":1.0,"f1_Walking":0.661843757925341,"f1_Jogging":0.677616427819499,"f1_Stairs":0.67077908554332,"f1_Sitting":0.609767217204722,"f1_Standing":0.461259284432219,"pareto":false,"feasible":false,"selected":false},{"sensor":"GYRO","rate_hz":2,"precision":"INT8","seeds":3,"val_f1":0.623579190902378,"test_f1":0.614776551278796,"test_f1_sd":0.007634377724298,"ci_low":0.539744264270216,"ci_high":0.68402326759461,"test_accuracy":0.622284048754637,"macs":10672,"params":2501,"size_bytes":9040.0,"weight_bytes":2644.0,"peak_activation_bytes":240,"latency_us":0.915,"agreement_vs_fp32":0.966348701642819,"f1_Walking":0.66261339170599,"f1_Jogging":0.675393460931405,"f1_Stairs":0.666821959579792,"f1_Sitting":0.606340582619273,"f1_Standing":0.462713361557521,"pareto":false,"feasible":false,"selected":false},{"sensor":"GYRO","rate_hz":5,"precision":"FP16","seeds":3,"val_f1":0.775373228327545,"test_f1":0.728036436719145,"test_f1_sd":0.010542138930314,"ci_low":0.6531475823286,"ci_high":0.804808816810766,"test_accuracy":0.733306836248013,"macs":25024,"params":2501,"size_bytes":10992.0,"weight_bytes":4874.0,"peak_activation_bytes":2368,"latency_us":1.263,"agreement_vs_fp32":1.0,"f1_Walking":0.819659151321831,"f1_Jogging":0.97938317450672,"f1_Stairs":0.724938531740821,"f1_Sitting":0.60970673424671,"f1_Standing":0.506494591779644,"pareto":false,"feasible":false,"selected":false},{"sensor":"GYRO","rate_hz":5,"precision":"FP32","seeds":3,"val_f1":0.775495807120505,"test_f1":0.728036436719145,"test_f1_sd":0.010542138930314,"ci_low":0.6531475823286,"ci_high":0.804808816810766,"test_accuracy":0.733306836248013,"macs":25024,"params":2501,"size_bytes":14104.0,"weight_bytes":9748.0,"peak_activation_bytes":2368,"latency_us":1.264,"agreement_vs_fp32":1.0,"f1_Walking":0.819659151321831,"f1_Jogging":0.97938317450672,"f1_Stairs":0.724938531740821,"f1_Sitting":0.60970673424671,"f1_Standing":0.506494591779644,"pareto":false,"feasible":false,"selected":false},{"sensor":"GYRO","rate_hz":5,"precision":"INT8","seeds":3,"val_f1":0.774816564471882,"test_f1":0.724269206268845,"test_f1_sd":0.010682474567,"ci_low":0.649668089230462,"ci_high":0.801040132730758,"test_accuracy":0.730524642289348,"macs":25024,"params":2501,"size_bytes":9040.0,"weight_bytes":2644.0,"peak_activation_bytes":592,"latency_us":1.114,"agreement_vs_fp32":0.982114467408585,"f1_Walking":0.818445333226061,"f1_Jogging":0.980122188422053,"f1_Stairs":0.72095465213416,"f1_Sitting":0.609931899024808,"f1_Standing":0.491891958537142,"pareto":false,"feasible":false,"selected":false},{"sensor":"GYRO","rate_hz":10,"precision":"FP16","seeds":3,"val_f1":0.727170468209861,"test_f1":0.670903934317898,"test_f1_sd":0.026952866438931,"ci_low":0.594108542933104,"ci_high":0.744603152674149,"test_accuracy":0.683492315845257,"macs":50992,"params":2501,"size_bytes":10992.0,"weight_bytes":4874.0,"peak_activation_bytes":4800,"latency_us":1.8635,"agreement_vs_fp32":0.999735029146794,"f1_Walking":0.760577117752605,"f1_Jogging":0.932460029165423,"f1_Stairs":0.67014495065784,"f1_Sitting":0.621678673944044,"f1_Standing":0.369658900069578,"pareto":false,"feasible":false,"selected":false},{"sensor":"GYRO","rate_hz":10,"precision":"FP32","seeds":3,"val_f1":0.727182783247478,"test_f1":0.670862873072003,"test_f1_sd":0.026972284428049,"ci_low":0.593949221654368,"ci_high":0.744600178184612,"test_accuracy":0.683492315845257,"macs":50992,"params":2501,"size_bytes":14104.0,"weight_bytes":9748.0,"peak_activation_bytes":4800,"latency_us":2.856,"agreement_vs_fp32":1.0,"f1_Walking":0.760993495393577,"f1_Jogging":0.931838345294978,"f1_Stairs":0.67014495065784,"f1_Sitting":0.621678673944044,"f1_Standing":0.369658900069578,"pareto":false,"feasible":false,"selected":false},{"sensor":"GYRO","rate_hz":10,"precision":"INT8","seeds":3,"val_f1":0.72351036820964,"test_f1":0.666836205551398,"test_f1_sd":0.027984714898528,"ci_low":0.592372285279633,"ci_high":0.739617020776207,"test_accuracy":0.681240063593005,"macs":50992,"params":2501,"size_bytes":9040.0,"weight_bytes":2644.0,"peak_activation_bytes":1200,"latency_us":2.4575,"agreement_vs_fp32":0.984631690514044,"f1_Walking":0.760554112446913,"f1_Jogging":0.931649833281267,"f1_Stairs":0.667848757330015,"f1_Sitting":0.620291894558168,"f1_Standing":0.353836430140627,"pareto":false,"feasible":false,"selected":false},{"sensor":"GYRO","rate_hz":20,"precision":"FP16","seeds":3,"val_f1":0.749171593804775,"test_f1":0.696002471008369,"test_f1_sd":0.005759345121881,"ci_low":0.610305790058466,"ci_high":0.780777386891645,"test_accuracy":0.70561738208797,"macs":101392,"params":2501,"size_bytes":10992.0,"weight_bytes":4874.0,"peak_activation_bytes":9600,"latency_us":4.432,"agreement_vs_fp32":0.999470058293588,"f1_Walking":0.765038425234845,"f1_Jogging":0.876397417263698,"f1_Stairs":0.766578610887552,"f1_Sitting":0.632946829624448,"f1_Standing":0.439051072031301,"pareto":false,"feasible":false,"selected":false},{"sensor":"GYRO","rate_hz":20,"precision":"FP32","seeds":3,"val_f1":0.749043010492973,"test_f1":0.696265712140538,"test_f1_sd":0.00564653992716,"ci_low":0.610571288517064,"ci_high":0.781003121782876,"test_accuracy":0.705882352941176,"macs":101392,"params":2501,"size_bytes":14104.0,"weight_bytes":9748.0,"peak_activation_bytes":9600,"latency_us":4.532,"agreement_vs_fp32":1.0,"f1_Walking":0.765704811674347,"f1_Jogging":0.876397417263698,"f1_Stairs":0.767274384353518,"f1_Sitting":0.632934343378255,"f1_Standing":0.439017604032871,"pareto":false,"feasible":false,"selected":false},{"sensor":"GYRO","rate_hz":20,"precision":"INT8","seeds":3,"val_f1":0.747746105213625,"test_f1":0.693830196043007,"test_f1_sd":0.008985305458463,"ci_low":0.606993060870332,"ci_high":0.77906226496621,"test_accuracy":0.704689984101749,"macs":101392,"params":2501,"size_bytes":9040.0,"weight_bytes":2644.0,"peak_activation_bytes":2400,"latency_us":3.4605,"agreement_vs_fp32":0.979862215156333,"f1_Walking":0.765440338219485,"f1_Jogging":0.874855452248631,"f1_Stairs":0.7633294160567,"f1_Sitting":0.635487235496534,"f1_Standing":0.430038538193684,"pareto":false,"feasible":false,"selected":false}];
+const el=id=>document.getElementById(id);
+const SENSOR={FUSION:['Both sensors','var(--fusion)','o'],ACC:['Accelerometer','var(--acc)','s'],GYRO:['Gyroscope','var(--gyro)','t']};
+const name=s=>SENSOR[s][0], int=v=>Number(v).toLocaleString('en-US'), kib=b=>(b/1024).toFixed(2);
+const pct=(v,n=2)=>(100*v).toFixed(n)+'%', signed=(v,n=2)=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(n), pp=(v,n=2)=>signed(100*v,n);
+const range=(a,b,f=pct)=>f(a)+(f===pct?' – ':' to ')+f(b), tag=s=>'<i class="dot '+s+'"></i>'+name(s);
+
+/* Small SVG vocabulary shared by every chart */
+const text=(x,y,s,a='middle',c='')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+a+'" class="'+c+'">'+s+'</text>';
+const line=(x,y,u,v,c='var(--line)',w=1,d='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+d+'"/>';
+const path=(p,c,w=2,d='')=>'<polyline fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linejoin="round" stroke-dasharray="'+d+'" points="'+p.map(q=>q.join()).join(' ')+'"/>';
+function mark(shape,x,y,r,c,open,tip='',more=''){
+ const look=' fill="'+(open?'var(--paper)':c)+'" stroke="'+(open?c:'var(--paper)')+'" stroke-width="'+(open?2:1.5)+'"'+(tip?' data-tip="'+tip+'"':'')+' '+more;
+ if(shape==='s')return '<rect x="'+(x-r*.9)+'" y="'+(y-r*.9)+'" width="'+r*1.8+'" height="'+r*1.8+'"'+look+'/>';
+ if(shape==='t')return '<path d="M'+x+' '+(y-r*1.15)+'L'+(x+r*1.1)+' '+(y+r*.85)+'H'+(x-r*1.1)+'Z"'+look+'/>';
+ return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'"'+look+'/>';
+}
+/* Axes: o = {W,H,l,r,t,b, x:[lo,hi], y:[lo,hi], xt,yt, xf,yf, xl,yl, zero} */
+function axes(o){
+ o={l:54,r:16,t:30,b:50,xf:String,yf:String,...o};
+ const X=v=>o.l+(o.W-o.l-o.r)*(v-o.x[0])/(o.x[1]-o.x[0]), Y=v=>o.H-o.b-(o.H-o.t-o.b)*(v-o.y[0])/(o.y[1]-o.y[0]);
+ let s='';
+ for(const v of o.yt)s+=line(o.l,Y(v),o.W-o.r,Y(v),v===0&&o.zero?'var(--ink)':'var(--line)')+text(o.l-9,Y(v)+5,o.yf(v),'end');
+ for(const v of o.xt)s+=text(X(v),o.H-o.b+22,o.xf(v));
+ s+=text(0,14,o.yl,'start','axis')+text(o.W-o.r,o.H-4,o.xl,'end','axis');
+ return {X,Y,s,W:o.W,H:o.H};
+}
+const charts=new Map();
+function chart(id,label,draw){charts.set(id,[label,draw]);paint(id)}
+function paint(id){
+ const [label,draw]=charts.get(id),box=el(id),W=Math.max(280,box.clientWidth),r=draw(W);
+ box.innerHTML='<svg role="img" aria-label="'+label+'" viewBox="0 0 '+W+' '+r.H+'" style="height:'+r.H+'px">'+r.s+'</svg>';
+}
+let seen=innerWidth;addEventListener('resize',()=>{if(innerWidth!==seen){seen=innerWidth;hide();for(const k of charts.keys())paint(k)}});
+
+/* One tooltip for every mark that carries data-tip */
+const tip=document.createElement('div');tip.id='tip';tip.hidden=true;document.body.append(tip);
+const hide=()=>{tip.hidden=true};
+addEventListener('pointerover',e=>{
+ const t=e.target.closest?.('[data-tip]');if(!t)return hide();
+ tip.textContent=t.dataset.tip;tip.hidden=false;
+ const b=t.getBoundingClientRect(),x=b.left+b.width/2;
+ tip.style.left=scrollX+Math.max(8,Math.min(document.documentElement.clientWidth-tip.offsetWidth-8,x-tip.offsetWidth/2))+'px';
+ tip.style.top=scrollY+(b.top>tip.offsetHeight+14?b.top-tip.offsetHeight-9:b.bottom+9)+'px';
+});
+
+/* Segmented choice. options: [[value,label],...] */
+function choice(id,title,options,act,pick=options[0][0]){
+ el(id).innerHTML='<legend>'+title+'</legend><div class="seg">'+options.map(([v,t])=>'<label><input type="radio" name="'+id+'" value="'+v+'"'+(String(v)===String(pick)?' checked':'')+'>'+t+'</label>').join('')+'</div>';
+ el(id).onchange=act;
+}
+const chosen=id=>el(id).querySelector(':checked').value;
+
+/* Table. cols: [heading, cell(row), sort value(row)?] */
+const order={};
+function table(id,cols,rows,label){
+ const o=order[id], data=o?[...rows].sort((a,b)=>{const p=cols[o.i][2](a),q=cols[o.i][2](b);return (p>q?1:p<q?-1:0)*o.d}):rows;
+ el(id).innerHTML='<table><thead><tr>'+cols.map(([h,,k],i)=>'<th scope="col"'+(o&&o.i===i?' aria-sort="'+(o.d>0?'ascending':'descending')+'"':'')+'>'+(k?'<button type="button" data-i="'+i+'">'+h+'</button>':h)+'</th>').join('')+'</tr></thead><tbody>'+data.map(r=>'<tr>'+cols.map(c=>'<td>'+c[1](r)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+ el(id).tabIndex=0;el(id).setAttribute('role','region');el(id).setAttribute('aria-label',label);
+ el(id).onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;const p=order[id];order[id]={i:+i,d:p&&p.i===+i?-p.d:1};table(id,cols,rows,label);el(id).querySelector('[data-i="'+i+'"]').focus()};
+}
+
+/* Charts used on more than one page */
+const RATES=[2,5,10,20], place=i=>i;
+function rateChart(rows,W){
+ const H=Math.min(400,Math.max(300,W*.6)),lab=W>520,a=axes({W,H,r:lab?116:12,x:[-.25,3.25],y:[.55,.9],xt:[0,1,2,3],yt:[.6,.7,.8,.9],xf:i=>RATES[i],yf:v=>Math.round(100*v),yl:'Macro F1 (%)',xl:'Sampling rate (Hz)'});
+ let s=a.s;
+ ['GYRO','ACC','FUSION'].forEach((k,j)=>{
+  const [n,c,m]=SENSOR[k],d=rows.filter(r=>r.sensor===k).sort((p,q)=>p.rate_hz-q.rate_hz);if(!d.length)return;
+  const x=r=>a.X(RATES.indexOf(r.rate_hz)+(j-1)*.07);
+  s+=path(d.map(r=>[x(r),a.Y(r.oof_f1)]),c);
+  d.forEach(r=>s+=line(x(r),a.Y(r.ci_low),x(r),a.Y(r.ci_high),c,1.5)+mark(m,x(r),a.Y(r.oof_f1),6,c,false,n+', '+r.rate_hz+' Hz '+r.precision+'\n'+pct(r.oof_f1)+' (95% CI '+range(r.ci_low,r.ci_high)+')\n'+int(r.macs)+' MACs'));
+  if(lab)s+=text(W-104,a.Y(d.at(-1).oof_f1)+(k==='FUSION'?-5:k==='ACC'?14:5),n,'start','strong');
+ });
+ return {H,s};
+}
+const sensorKey=(list=['FUSION','ACC','GYRO'])=>'<ul class="key">'+list.map(k=>'<li><svg viewBox="0 0 30 14">'+line(0,7,30,7,SENSOR[k][1],2)+mark(SENSOR[k][2],15,7,5,SENSOR[k][1])+'</svg>'+name(k)+'</li>').join('')+'</ul>';
+function gapChart(pairs,W){
+ const lo=Math.max(0,Math.min(.7,Math.floor(Math.min(...pairs.flat())*10)/10)),H=66+pairs.length*44,l=58,r=72,X=v=>l+(W-l-r)*(v-lo)/(1-lo);
+ let s=text(0,14,'Outer fold','start','axis')+text(W,14,'Gap (pp)','end','axis');
+ for(let k=Math.round(lo*10);k<=10;k++)s+=line(X(k/10),26,X(k/10),H-42)+text(X(k/10),H-22,k*10);
+ s+=text(W-r,H-2,'Macro F1 (%)','end','axis');
+ pairs.forEach(([v,t],i)=>{const y=48+44*i;
+  s+=text(0,y+5,'Fold '+(i+1),'start')+line(X(v),y,X(t),y,'var(--faint)',4)+mark('o',X(v),y,7,'var(--ink)',true,'Fold '+(i+1)+', validation\n'+pct(v))+mark('o',X(t),y,7,'var(--fusion)',false,'Fold '+(i+1)+', test\n'+pct(t))+text(W,y+5,pp(v-t),'end','strong')});
+ return {H,s};
+}
+const gapKey='<ul class="key"><li><svg viewBox="0 0 30 14">'+mark('o',15,7,5,'var(--ink)',true)+'</svg>Validation people</li><li><svg viewBox="0 0 30 14">'+mark('o',15,7,6,'var(--fusion)')+'</svg>Test people</li></ul>';
+function gainChart(rows,folds,W){
+ const H=Math.min(380,Math.max(290,W*.52)),slim=W<460,a=axes({W,H,x:[slim?-.75:-.5,3.5],y:[-.06,.07],xt:[0,1,2,3],yt:[-.06,-.04,-.02,0,.02,.04,.06],xf:i=>RATES[i],yf:v=>v?signed(100*v,0):'0',yl:'Gain in macro F1 (pp)',xl:'Sampling rate (Hz)',zero:true});
+ let s=a.s;
+ rows.forEach(r=>{const i=RATES.indexOf(r.rate_hz),x=a.X(i),y=a.Y(r.delta),sure=r.ci_low>0||r.ci_high<0;
+  folds.filter(f=>f.rate_hz===r.rate_hz).forEach(f=>s+=mark('o',x+(slim?9+f.fold*4:22+f.fold*5),a.Y(f.delta),3.5,'var(--faint)',false,'Fold '+f.fold+', '+r.rate_hz+' Hz\n'+pp(f.delta)+' pp'));
+  s+=line(x,a.Y(r.ci_low),x,a.Y(r.ci_high),'var(--fusion)',2.5)+mark('o',x,y,7,'var(--fusion)',!sure,r.rate_hz+' Hz '+r.precision+'\n'+pp(r.delta)+' pp (95% CI '+range(r.ci_low,r.ci_high,pp)+')')+text(x-13,y+5,pp(r.delta),'end','strong')});
+ return {H,s};
+}
+const LINES=[['ACC',5],['ACC',20],['FUSION',5],['FUSION',20]];
+const lineKey='<ul class="key">'+LINES.map(([k,h])=>'<li><svg viewBox="0 0 30 14">'+line(0,7,30,7,SENSOR[k][1],2,h===20?'5 4':'')+mark(SENSOR[k][2],15,7,4.5,SENSOR[k][1],h===20)+'</svg>'+name(k)+', '+h+' Hz</li>').join('')+'</ul>';
+function disturbChart(rows,ticks,xl,W){
+ const n=ticks.length,lo=Math.floor(10*Math.min(...rows.map(r=>r.ci_low)))/10,H=Math.min(420,Math.max(300,W*.52)),a=axes({W,H,x:[-.3,n-.7],y:[lo,.9],xt:ticks.map((_,i)=>i),yt:[.2,.3,.4,.5,.6,.7,.8,.9].filter(v=>v>lo-.01),xf:i=>ticks[i],yf:v=>Math.round(100*v),yl:'Macro F1 (%)',xl});
+ let s=a.s;
+ LINES.forEach(([k,h],j)=>{const [n0,c,m]=SENSOR[k],d=rows.filter(r=>r.sensor===k&&r.rate_hz===h).sort((p,q)=>p.level-q.level);
+  const pts=[[d[0].clean_f1],...d.map(r=>[r.f1,r.ci_low,r.ci_high,r.change])].map((q,i)=>[a.X(i)+(j-1.5)*6,...q]);
+  s+=path(pts.map(q=>[q[0],a.Y(q[1])]),c,2,h===20?'6 5':'');
+  pts.forEach((q,i)=>{if(i)s+=line(q[0],a.Y(q[2]),q[0],a.Y(q[3]),c,1.5);s+=mark(m,q[0],a.Y(q[1]),5,c,h===20,n0+', '+h+' Hz at '+ticks[i].toLowerCase()+'\n'+pct(q[1])+(i?' ('+pp(q[4])+' pp)':''))})});
+ return {H,s};
+}
+
+const form=el('settings'), fmt=v=>v.toFixed(3), key=d=>d.sensor+d.rate_hz+d.precision, title=d=>name(d.sensor)+', '+d.rate_hz+' Hz, '+d.precision;
+const reference=data.find(x=>x.sensor==='FUSION'&&x.rate_hz===20&&x.precision==='FP32');
+let filtered=[], pinned=null, view={};
+
+for(let c=0;c<6;c++)for(let t=0;t<100;t++){
+ const r=document.createElementNS('http://www.w3.org/2000/svg','rect');
+ r.setAttribute('x',t*10);r.setAttribute('y',c*20+2);r.setAttribute('width',6);r.setAttribute('height',16);el('grid').append(r);
+}
+function matrix(d){
+ const every=d?20/d.rate_hz:0, on=c=>d&&(d.sensor==='FUSION'||(d.sensor==='ACC')===(c<3));
+ [...el('grid').children].forEach((r,i)=>r.classList.toggle('lit',Boolean(on(Math.floor(i/100))&&i%100%every===0)));
+ el('reads').textContent=d?100/every+' time steps × '+(d.sensor==='FUSION'?6:3)+' channels. The reference reads 100 × 6.':'No design selected';
+}
+function plot(W){
+ const {rows,show,cap,floor}=view, H=Math.min(440,Math.max(320,W*.72)), top=135000;
+ const a=axes({W,H,l:42,x:[0,top],y:[.55,1],xt:[0,30000,60000,90000,120000],yt:[.6,.7,.8,.9,1],xf:v=>v/1000,yf:v=>v.toFixed(1),yl:'Validation macro F1',xl:'MACs per window (thousands)'});
+ let s='',names='';
+ if(floor<=1&&cap>0)s+='<rect fill="var(--panel)" x="'+a.X(0)+'" y="'+a.Y(1)+'" width="'+(a.X(Math.min(cap,top))-a.X(0))+'" height="'+(a.Y(Math.max(floor,.55))-a.Y(1))+'"/>';
+ s+=a.s;
+ for(const k of ['GYRO','ACC','FUSION']){
+  const d=rows.filter(r=>r.sensor===k).sort((p,q)=>p.rate_hz-q.rate_hz).filter((r,i,z)=>!i||r.rate_hz!==z[i-1].rate_hz);if(!d.length)continue;
+  s+=path(d.map(r=>[a.X(r.macs),a.Y(r.val_f1)]),SENSOR[k][1],1.5);
+  const e=d.at(-1);names+=text(W-16,a.Y(e.val_f1)+(k==='FUSION'?-14:26),name(k),'end','strong" stroke="var(--paper)" stroke-width="4" paint-order="stroke');
+ }
+ if(cap<=top)s+=line(a.X(cap),a.Y(1),a.X(cap),a.Y(.55),'var(--ink)',1.3,'5 4');
+ if(floor>=.55&&floor<=1)s+=line(a.X(0),a.Y(floor),W-16,a.Y(floor),'var(--ink)',1.3,'5 4');
+ for(const r of [...rows].reverse())s+=mark(SENSOR[r.sensor][2],a.X(r.macs),a.Y(r.val_f1),6,SENSOR[r.sensor][1],!r.ok);
+ if(show)s+='<circle fill="none" stroke="var(--ink)" stroke-width="2.5" r="12" cx="'+a.X(show.macs)+'" cy="'+a.Y(show.val_f1)+'"/>';
+ s+=names;
+ const seen=new Set();
+ for(const r of rows){const g=r.sensor+r.rate_hz;if(seen.has(g))continue;seen.add(g);
+  s+='<circle class="hit" data-key="'+key(r)+'" data-tip="'+name(r.sensor)+', '+r.rate_hz+' Hz\n'+int(r.macs)+' MACs\n'+rows.filter(q=>q.sensor===r.sensor&&q.rate_hz===r.rate_hz).map(q=>q.precision+' '+fmt(q.val_f1)+(q.ok?', eligible':'')).join('\n')+'" r="16" cx="'+a.X(r.macs)+'" cy="'+a.Y(r.val_f1)+'"/>'}
+ return {H,s};
+}
+function render(){
+ const {rows,pick,floor,valid}=view, q=view.show=rows.find(d=>key(d)===pinned)||pick, other=q&&q!==pick;
+ el('choice').textContent=q?title(q):valid?'No design meets these limits':'Check the limits';
+ el('role').textContent=!q?'':other?'Inspected design':'Selected design';el('back').hidden=!(other&&pick);
+ el('status').textContent=valid?rows.filter(x=>x.ok).length+' of '+rows.length+' designs qualify.\nValidation floor '+floor.toFixed(5)+'.':'Enter limits of zero or more and an F1 drop between 0 and 1.';
+ if(other)el('status').textContent+=q.ok?' This design qualifies but ranks lower.':' This design misses at least one limit.';
+ const share=(v,r)=>signed(100*(v/r-1),1)+'%';
+ el('stats').innerHTML=q?[[int(q.macs),'MACs',share(q.macs,reference.macs)],[int(q.size_bytes),'Bytes',share(q.size_bytes,reference.size_bytes)],[fmt(q.val_f1),'Validation F1',signed(q.val_f1-reference.val_f1,3)],[fmt(q.test_f1),'Test F1',signed(q.test_f1-reference.test_f1,3)]].map(([v,k,d])=>'<div><strong>'+v+'</strong><small>'+k+'</small><small>'+(key(q)===key(reference)?'Reference':d+' vs reference')+'</small></div>').join(''):'<p class="soft" style="grid-column:1/-1">Raise a limit, allow a larger F1 drop, or reset to the published limits.</p>';
+ el('results').hidden=!q;
+ if(q){
+  el('classes').innerHTML=['Walking','Jogging','Stairs','Sitting','Standing'].map(k=>'<div><span>'+k+'</span><span class="gauge" aria-hidden="true"><i style="background:'+SENSOR[q.sensor][1]+';width:'+100*q['f1_'+k]+'%"></i><u style="left:'+100*reference['f1_'+k]+'%"></u></span><span>'+fmt(q['f1_'+k])+'</span></div>').join('');
+  el('interval').textContent='Test macro F1, 95% CI '+fmt(q.ci_low)+'–'+fmt(q.ci_high)+'. Accuracy '+pct(q.test_accuracy)+'. Vertical marks show the 20 Hz FP32 reference.';
+ }
+ matrix(q);hide();chart('plot','Validation macro F1 by MAC count with the limits and the selected design',plot);
+ el('rows').innerHTML=rows.map(x=>'<tr data-key="'+key(x)+'" class="'+(x===pick?'chosen ':'')+(x===q&&other?'pinned ':'')+(x.ok?'':'no')+'">'+['<button type="button" aria-label="Inspect '+title(x)+'">'+tag(x.sensor)+'</button>',x.rate_hz+' Hz',x.precision,int(x.macs),kib(x.size_bytes),fmt(x.val_f1),fmt(x.test_f1),fmt(x.ci_low)+' – '+fmt(x.ci_high),x.ok?'Yes':'No'].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('');
+}
+function update(){
+ const cap=+el('cap').value, floor=reference.val_f1-Number(el('loss').value), valid=form.checkValidity(), want={sensor:form.elements.sensor.value,precision:form.elements.precision.value};
+ const rows=data.filter(d=>['sensor','precision'].every(k=>!want[k]||d[k]===want[k]))
+ .map(d=>({...d,ok:valid&&d.macs<=cap&&d.size_bytes<=1024*Number(el('size').value)&&d.val_f1>=floor}))
+ .sort((a,b)=>b.ok-a.ok||a.macs-b.macs||a.size_bytes-b.size_bytes||b.val_f1-a.val_f1);
+ filtered=rows;pinned=null;
+ view={rows,pick:rows.find(d=>d.ok),valid,cap:valid?cap:Infinity,floor:valid?floor:0};
+ render();
+}
+function inspect(k){pinned=pinned===k||(view.pick&&key(view.pick)===k)?null:k;render()}
+form.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.dataset.for)el(t.dataset.for).value=t.value;
+ else if(t.type==='number')form.querySelector('[data-for='+t.id+']').value=t.value;
+ update();
+});
+form.onsubmit=e=>e.preventDefault();
+el('reset').onclick=()=>{HTMLFormElement.prototype.reset.call(form);update()};
+el('back').onclick=()=>{pinned=null;render()};
+el('rows').onclick=e=>{
+ const k=e.target.closest('tr').dataset.key, keyboard=e.detail===0;inspect(k);
+ if(keyboard)el('rows').querySelector('[data-key="'+k+'"] button').focus({preventScroll:true});
+};
+el('plot').onclick=e=>{if(e.target.dataset.key)inspect(e.target.dataset.key)};
+el('export').onclick=()=>{
+ const keys=Object.keys(filtered[0]);
+ const csv=[keys.join(','),...filtered.map(x=>keys.map(k=>x[k]).join(','))].join('\n');
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+ link.download='TinyStride_designs.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1500);
+};
+update();
+</script></body></html>

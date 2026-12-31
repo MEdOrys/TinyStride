@@ -1,20 +1,15 @@
-"""Render the interactive validation supplement from aggregate results only."""
+"""Render the interactive validation page from aggregate results only."""
 
-import json
 import pandas as pd
+
+from scripts.pages import render as fill
 from .protocol import OUT, ROOT
 
-TABLES = ("folds", "participants", "histogram", "activities", "paired", "designs", "gap")
+TABLES = ("folds", "participants", "histogram", "activities", "confusion", "paired", "designs", "gap")
 
 
 def render():
-    data = {
-        key: pd.read_csv(OUT / f"{key}.csv", keep_default_na=False).to_dict("records")
-        for key in TABLES
-    }
-    template = (ROOT / "docs/templates/validation.html.in").read_text()
-    payload = json.dumps(data, allow_nan=False, separators=(",", ":"))
-    return template.replace("__DATA__", payload)
+    return fill("validation", {k: pd.read_csv(OUT / f"{k}.csv", keep_default_na=False).to_dict("records") for k in TABLES})
 
 
 if __name__ == "__main__":

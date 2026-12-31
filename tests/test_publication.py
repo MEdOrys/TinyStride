@@ -38,10 +38,16 @@ def test_limits_without_test_metrics():
 
 
 def test_embedded_explorer_data():
-    html = (ROOT / "docs/index.html").read_text()
+    html = (ROOT / "docs/explorer.html").read_text()
     embedded = json.loads(html.split("const data=", 1)[1].split(";", 1)[0])
     pd.testing.assert_frame_equal(pd.DataFrame(embedded), pd.read_csv(R / "summary.csv"),
                                   check_dtype=False, atol=1e-12)
+
+
+def test_pages_match_their_sources():
+    from scripts import explorer, home
+    assert explorer.render() == (ROOT / "docs/explorer.html").read_text()
+    assert home.render() == (ROOT / "docs/index.html").read_text()
 
 
 def test_schematic_macs_match_the_network():
@@ -51,6 +57,11 @@ def test_schematic_macs_match_the_network():
 
 def test_local_links_resolve():
     import re
+    for page in (ROOT / "docs").glob("*.html"):
+        for link in re.findall(r'(?:src|href)="([^"]+)"|url\((assets[^)]+)\)', page.read_text()):
+            link = (link[0] or link[1]).split("#")[0]
+            if link and not link.startswith(("http", "data:")):
+                assert (page.parent / link).exists(), (page.name, link)
     for page in ["README.md", *(str(p.relative_to(ROOT)) for d in ("docs", "validation", "extensions", "data", "firmware") for p in (ROOT / d).glob("*.md"))]:
         text = (ROOT / page).read_text()
         for a, b in re.findall(r'\]\(([^)\s]+)\)|(?:src|href|srcset)="([^"]+)"', text):

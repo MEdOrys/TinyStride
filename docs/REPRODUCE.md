@@ -14,7 +14,7 @@ Choose a route based on what you want to check. Run commands from the repository
 
 ## Open the explorer
 
-Download [index.html](index.html) using GitHub’s download button. Open the saved file in a browser. The data and plotting code are embedded. Under the default limits, nine of 36 designs qualify. The chosen design uses both sensors at 5 Hz with INT8 precision. Set the budget below 10,672 MACs to see the empty state. Reset restores the published limits.
+Clone the repository and open [explorer.html](explorer.html) in a browser. The data and plotting code are embedded, and the page needs no connection. Under the default limits, nine of 36 designs qualify. The chosen design uses both sensors at 5 Hz with INT8 precision. Set the budget below 10,672 MACs to see the empty state. Reset restores the published limits.
 
 ## Set up Python
 
@@ -83,6 +83,14 @@ python -m validation.plot      # study 2
 python -m extensions.plot      # studies 3 and 4
 python -m scripts.report       # technical report
 ```
+
+## Rebuild the web pages
+
+```bash
+python -m scripts.pages        # docs/index.html, explorer.html, validation.html and extensions.html
+```
+
+Each page combines a template in `docs/templates/` with one stylesheet (`base.css`), one chart library (`charts.js`) and the released tables. The numbers in the overview text are computed from those tables. The fonts in `docs/assets/fonts/` are Source Serif 4 and Source Sans 3 under the SIL Open Font License.
 
 The poster needs two extra packages. LibreOffice and Poppler create the PDF and preview.
 

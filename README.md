@@ -8,9 +8,10 @@
 <h3 align="center">Sampling rate and quantization for wrist activity recognition</h3>
 
 <p align="center">
-  <a href="https://medorys.github.io/TinyStride/"><b>Interactive demo</b></a> &nbsp;·&nbsp;
+  <a href="https://medorys.github.io/TinyStride/"><b>Project site</b></a> &nbsp;·&nbsp;
+  <a href="https://medorys.github.io/TinyStride/explorer.html"><b>Design explorer</b></a> &nbsp;·&nbsp;
   <a href="https://medorys.github.io/TinyStride/validation.html"><b>Five-fold results</b></a> &nbsp;·&nbsp;
-  <a href="https://medorys.github.io/TinyStride/extensions.html"><b>Gyroscope and robustness</b></a>
+  <a href="https://medorys.github.io/TinyStride/extensions.html"><b>Sensors and robustness</b></a>
   <br>
   <a href="poster/TinyStride_Yilin_Wang.pdf">Research poster</a> &nbsp;·&nbsp;
   <a href="report/TinyStride_Technical_Report.pdf">Technical report</a> &nbsp;·&nbsp;
@@ -22,6 +23,12 @@
 ---
 
 **Wearable classifiers often sample motion faster than they need to.** TinyStride measures how far the sampling rate, the sensors and the numerical precision can be reduced before recognition suffers. We trained small 1D convolutional networks on wrist recordings of 51 people doing five activities. Every test score comes from people the model never saw.
+
+<a href="https://medorys.github.io/TinyStride/"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/site-dark.png">
+  <img src="docs/assets/site-light.png" alt="Project site. Choose a sampling rate and sensors to see how many readings, how much computation and how much accuracy remain." width="100%">
+</picture></a>
+<p align="center"><sub>Choose a sampling rate and sensors on the <a href="https://medorys.github.io/TinyStride/">project site</a> to see what the network reads, what it costs and how well it scores.</sub></p>
 
 ## Key findings
 
@@ -58,7 +65,7 @@
 
 **Figure 1 | Lower sampling cuts computation and integer weights cut file size.** **a**, Test macro F1 of FP32 models in the original split, averaged over three seeds. **b**, Cost of the 20 Hz FP32 reference and the selected 5 Hz INT8 design.
 
-In the original split the selected design scored 0.808 on eight unseen people and the reference 0.802. The paired 95% interval of the difference was −0.0148 to +0.0306, so the data establish neither superiority nor equivalence. Performance fell at 2 Hz on the wrist and in a separate phone dataset. [Read study 1 →](docs/STUDY1.md)
+In the original split the selected design scored 0.808 on eight unseen people and the reference 0.802. The paired 95% interval of the difference was −0.0148 to +0.0306, so the data establish neither superiority nor equivalence. Performance fell at 2 Hz on the wrist and in a separate phone dataset. [Read study 1 →](docs/STUDY1.md) · [Design explorer](https://medorys.github.io/TinyStride/explorer.html)
 
 ### 2 · Generalization to new wearers
 
@@ -113,7 +120,7 @@ python -m pytest -q
 
 | Goal | Starting point |
 |:--|:--|
-| Adjust the budget and compare all designs | [Live explorer](https://medorys.github.io/TinyStride/). Save [docs/index.html](docs/index.html) to use it offline. |
+| Adjust the budget and compare all designs | [Design explorer](https://medorys.github.io/TinyStride/explorer.html), or open [docs/explorer.html](docs/explorer.html) from a clone to work offline |
 | Run the selected model | [Seed 42 model](models/int8/FUSION_5_s42.tflite) · [Input contract](examples/demo.json) · [Inference guide](docs/REPRODUCE.md#run-the-demonstration) |
 | Verify the published numbers | [Validation and test replay](docs/REPRODUCE.md#replay-all-138-models) · [Checksums](results/sha256.json) |
 | Repeat a study | [Study 1](docs/REPRODUCE.md#train-from-scratch) · [Study 2](validation/README.md#reproduction) · [Studies 3 and 4](extensions/README.md#reproduction) |
@@ -126,7 +133,7 @@ python -m pytest -q
 ```text
 TinyStride
 ├── src/           signal processing, network, quantization, metrics, selection rule
-├── scripts/       study 1 pipeline, model replay, inference, explorer, report
+├── scripts/       study 1 pipeline, model replay, inference, web pages, report
 ├── validation/    study 2: protocol, training, statistics
 ├── extensions/    studies 3 and 4: protocol, disturbances, statistics
 ├── figures/       shared figure style, study 1 figures, banner

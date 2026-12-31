@@ -1,110 +1,62 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TinyStride | Wrist activity benchmark</title>
-<meta name="description" content="Compare 36 wrist activity classifiers under a compute budget.">
-<meta property="og:title" content="TinyStride | Wrist activity benchmark"><meta property="og:description" content="Compare 36 wrist activity classifiers under a compute budget."><meta property="og:type" content="website">
-<meta property="og:url" content="https://medorys.github.io/TinyStride/"><meta property="og:image" content="https://medorys.github.io/TinyStride/assets/social.png"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2300786b'/%3E%3Cpath d='M5 19c3-11 6-11 9-2s6 9 13-6' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
-<style>
-:root{color-scheme:light dark;--paper:#fcfcf9;--raise:#fff;--ink:#142f40;--soft:#4a6170;--line:#d3dedc;--edge:#8ba0a4;--green:#00786b;--wash:#e2f1ed;--rust:#ad4a1c;--mute:#93a5ae;--on:#fff;
---deep:#0f2c38;--lit:#83d8c5;--unlit:#28505c;--deepink:#e8f2f2;--deepsoft:#a5bfc4;--serif:Georgia,'Times New Roman',serif}
-@media(prefers-color-scheme:dark){:root{--paper:#0f1e27;--raise:#172c37;--ink:#e6eff0;--soft:#a7bac2;--line:#2b434e;--edge:#5d7b86;--green:#4cc3b1;--wash:#17403f;--rust:#f2915f;--mute:#6a8590;--on:#0a1c24;--deep:#152f3b}}
-*{box-sizing:border-box}
-body{margin:0 auto;padding:0 clamp(16px,4vw,56px) 48px;max-width:1360px;color:var(--ink);background:var(--paper);font:16px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
-h1,h2,h3,p{margin:0}a{color:var(--green);text-underline-offset:4px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:12px 24px;flex-wrap:wrap}
-a:hover{color:var(--green)}
-h1{font:600 clamp(34px,4.6vw,62px)/1.06 var(--serif);letter-spacing:-.02em;max-width:18ch;text-wrap:balance}
-h2{font:600 26px/1.2 var(--serif)}
-h3{font-size:16px;font-weight:600}
-.minor{font-size:14px;color:var(--soft);max-width:78ch}
-.hero{display:grid;grid-template-columns:1.75fr 1fr;gap:24px 6%;align-items:end;padding:clamp(20px,3.4vw,44px) 0 clamp(24px,3vw,38px)}
-.hero p{color:var(--soft);max-width:46ch;font-size:17px}
-
-/* Model input drawn to scale: six channels by 100 reference time steps */
-.input{background:var(--deep);color:var(--deepink);padding:20px clamp(16px,2.2vw,30px) 16px;border-radius:4px}
-.input .row{align-items:baseline;margin-bottom:16px}.input h2{font-size:19px}.input .row p{font-size:15px;color:var(--deepsoft)}.input .row strong{color:var(--lit);font-weight:600}
-.matrix{display:grid;grid-template-columns:auto 1fr;gap:0 12px}
-.axes{display:grid;grid-template-rows:repeat(6,1fr);font-size:13px;line-height:1;color:var(--deepsoft);align-items:center}
-
-.time span{position:absolute;white-space:nowrap;left:calc(var(--s)*20%);transform:translateX(-50%)}.time span:first-child{transform:none}.time span:last-child{transform:translateX(-100%)}
-#grid{width:100%;height:132px;margin:0;display:block}
-#grid rect{fill:var(--unlit);transition:fill .35s}#grid .lit{fill:var(--lit)}
-.time{grid-column:2;position:relative;height:27px;font-size:13px;color:var(--deepsoft);padding-top:7px}
-
-form{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px clamp(28px,4vw,56px);align-items:end;padding:26px 0;border-bottom:1px solid var(--line);margin-bottom:34px}
-input,button{font:inherit;color:inherit}button,input[type=range],.seg label{cursor:pointer}
-.limit{grid-column:span 2}fieldset{grid-column:span 3}fieldset+fieldset{grid-column:span 2}#reset{justify-self:end}
-.limit label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;font-weight:600}
-input[type=number]{width:88px;padding:4px 6px;text-align:right;font-weight:400;font-size:15px;background:var(--raise);border:1px solid var(--edge);border-radius:3px;appearance:textfield;-moz-appearance:textfield}
-input::-webkit-inner-spin-button{display:none}input:invalid{border-color:var(--rust);box-shadow:0 0 0 1px var(--rust)}
-input[type=range]{width:100%;height:24px;margin:8px 0 0;accent-color:var(--green);display:block}
-fieldset{border:0;margin:0;padding:0;min-width:0}legend{font-size:14px;font-weight:600;padding:0;margin-bottom:9px}
-.seg{display:flex;border:1px solid var(--edge);border-radius:3px;background:var(--raise);width:max-content;max-width:100%}
-.seg label{position:relative;font-size:14px;padding:6px 10px;white-space:nowrap}.seg label+label{border-left:1px solid var(--line)}
-.seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
-.seg label:has(:checked){background:var(--green);color:var(--on)}.seg label:has(:focus-visible){outline:3px solid var(--rust);outline-offset:2px;z-index:1}
-.btn{background:var(--raise);border:1px solid var(--edge);border-radius:3px;padding:6px 13px;font-size:14px}.btn:hover{border-color:var(--green);color:var(--green)}
-
-main{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:clamp(28px,4.5vw,64px);align-items:start}
-.panel{display:flex;flex-wrap:wrap;align-items:baseline;gap:11px;margin-bottom:6px}.panel b{color:var(--green);font-size:24px;line-height:1}.panel span{margin-left:auto;font-size:14px;color:var(--soft);white-space:nowrap}
-.plot{position:relative}#plot{width:100%;display:block;margin-bottom:12px;font-size:13px}
-#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--paper);font-size:13px;line-height:1.45;padding:8px 11px;border-radius:3px;white-space:nowrap;z-index:2}#tip b{display:block;font-weight:600}
-#plot .hit{cursor:pointer;fill:transparent}
-#choice{white-space:nowrap}#status{min-height:44px}
-#stats{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:12px;margin:14px 0 22px;padding:15px 0;border:solid var(--line);border-width:1px 0}
-#stats strong{display:block;font-size:25px;line-height:1.15;font-weight:600;font-stretch:104%;letter-spacing:-.01em}#stats small{display:block;font-size:13px;color:var(--soft)}
-#classes{margin:10px 0 12px}#classes>div{display:grid;grid-template-columns:76px 1fr 44px;gap:12px;align-items:center;padding:5px 0;font-size:15px}#classes>div>:last-child{text-align:right}
-.bar{position:relative;height:12px;background:var(--line)}.bar i{position:absolute;inset:0 auto 0 0;background:var(--green);transition:width .35s}.bar u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
-section.table{margin-top:48px}section.table .minor{margin:8px 0 18px}
-.scroll{overflow:auto;max-height:560px;border:solid var(--ink);border-width:2px 0 1px}
-table{border-collapse:separate;border-spacing:0;width:100%;font-size:15px;white-space:nowrap}
-th,td{text-align:right;padding:9px 14px;border-bottom:1px solid var(--line)}
-th{background:var(--paper);position:sticky;top:0;font-weight:600;font-size:14px;z-index:1}
-th:first-child,td:first-child{text-align:left;padding-left:10px}
-td button{background:none;border:0;padding:0;text-align:left}tbody tr{cursor:pointer}tbody tr:hover td{background:var(--raise)}
-tr.no td{color:var(--soft)}tbody tr.chosen td{background:var(--wash);color:var(--ink);font-weight:600}tr.chosen td:first-child{box-shadow:inset 4px 0 var(--green)}tr.pinned td:first-child{box-shadow:inset 4px 0 var(--ink)}
-footer{margin-top:28px}
-@media(max-width:1180px){h2{font-size:21px}}
-@media(max-width:820px){.hero,main{grid-template-columns:minmax(0,1fr)}form{grid-template-columns:minmax(0,1fr);gap:18px}form>*{grid-column:auto!important}#reset{justify-self:start}.seg{width:100%}.seg label{flex:auto;text-align:center;padding:8px 6px}
-.panel span{flex-basis:100%;margin:0}#stats{grid-template-columns:1fr 1fr}#grid{height:108px}th:first-child,td:first-child{position:sticky;left:0;background:var(--paper)}th:first-child{z-index:2}}
-@media(max-width:480px){.seg{display:grid;grid-template-columns:1fr 1fr}.seg label+label{border-left:0}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-header.site{display:flex;align-items:center;justify-content:space-between;gap:12px 28px;flex-wrap:wrap;border-bottom:1px solid var(--ink);padding:24px 0 14px}
-header.site b a{color:var(--ink);text-decoration:none;font:600 26px var(--serif);letter-spacing:-.4px}
-header.site nav{display:flex;flex-wrap:wrap;gap:6px 24px;font-size:14px}header.site nav a{color:var(--soft);text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}
-header.site nav a:hover{color:var(--green);border-color:var(--edge)}header.site nav a[aria-current]{color:var(--green);font-weight:650;border-color:var(--green)}
-:focus-visible{outline:3px solid var(--rust);outline-offset:2px}
-footer.site{display:block;border-top:1px solid var(--ink);margin-top:40px;padding-top:16px;font-size:13px;color:var(--soft)}footer.site p{max-width:none;font-size:13px}footer.site a{color:var(--green);text-underline-offset:4px}
-</style></head><body>
-<header class="site"><b><a href="https://medorys.github.io/TinyStride/">TinyStride</a></b><nav aria-label="Site"><a href="https://medorys.github.io/TinyStride/" aria-current="page">Design explorer</a><a href="https://medorys.github.io/TinyStride/validation.html">Five-fold validation</a><a href="https://medorys.github.io/TinyStride/extensions.html">Gyroscope and robustness</a><a href="https://github.com/MEdOrys/TinyStride">GitHub ↗</a></nav></header>
-<div class="hero"><h1>Wrist activity recognition under a compute budget</h1>
-<p>Compare 36 designs on five wrist activities using the original 35 / 8 / 8 participant split. Set the operating limits below to find the lowest-cost model that meets your validation target. Each result averages three training seeds.<br><br><strong><a href="https://medorys.github.io/TinyStride/validation.html">Explore five-fold validation ↗</a></strong> &nbsp; See how performance varies across 51 held-out wearers.</p></div>
-<div class="input"><div class="row"><h2>What the model reads in one window</h2><p id="reads"></p></div>
-<div class="matrix"><div class="axes" aria-hidden="true"><span>ax</span><span>ay</span><span>az</span><span>gx</span><span>gy</span><span>gz</span></div>
-<svg id="grid" viewBox="0 0 996 120" preserveAspectRatio="none" aria-hidden="true"></svg>
-<div class="time" aria-hidden="true"><span style="--s:0">0 s</span><span style="--s:1">1</span><span style="--s:2">2</span><span style="--s:3">3</span><span style="--s:4">4</span><span style="--s:5">5 s</span></div></div></div>
+__HEAD__
+.work{display:grid;grid-template-columns:290px minmax(0,1fr);gap:36px clamp(30px,4.6vw,72px);align-items:start;border-top:1px solid var(--line);padding-top:30px}
+form{display:grid;gap:24px;position:sticky;top:24px}
+.limit label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:16px;font-weight:620}
+input[type=number]{width:104px;min-height:40px;padding:4px 9px;text-align:right;background:none;border:1px solid var(--edge);border-radius:4px;appearance:textfield;-moz-appearance:textfield}
+input::-webkit-inner-spin-button{display:none}input:invalid{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+input[type=range]{width:100%;height:32px;margin:4px 0 0;accent-color:var(--ink);display:block;cursor:pointer}
+form .seg{display:grid;grid-template-columns:1fr 1fr;width:100%}form .seg label{justify-content:center;padding:4px 6px}
+#answer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 28px;align-items:end;border-bottom:1.5px solid var(--ink);padding-bottom:14px;margin-bottom:6px}
+#answer h2{font-size:clamp(26px,2.7vw,36px)}#role{font-size:16px;color:var(--soft)}#status{color:var(--soft);font-size:16px;text-align:right;max-width:38ch;white-space:pre-line}
+#back{grid-column:1/-1;justify-self:start}
+#stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 28px;padding:14px 0 6px;min-height:104px}
+#stats strong{display:block;font:560 30px/1.2 var(--serif);letter-spacing:-.01em}#stats small{display:block;font-size:15px;color:var(--soft)}
+.view{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:34px clamp(28px,3.6vw,56px);margin-top:26px}
+.view h3{margin-bottom:6px}
+.hit{cursor:pointer;fill:transparent;stroke:none}
+#classes{display:grid;gap:11px;margin:14px 0}#classes>div{display:grid;grid-template-columns:74px 1fr 46px;gap:12px;align-items:center;font-size:16px}#classes>div>:last-child{text-align:right}
+.gauge{position:relative;height:14px;background:var(--line)}.gauge i{position:absolute;inset:0 auto 0 0;transition:width .3s}.gauge u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.input{margin-top:38px}.input .bar{margin-bottom:10px}
+.matrix{display:grid;grid-template-columns:auto 1fr;gap:0 12px;background:var(--deep);color:var(--deepsoft);padding:18px 20px 10px;border-radius:4px;font-size:14px}
+.axes{display:grid;grid-template-rows:repeat(6,1fr);align-items:center;line-height:1}#grid{width:100%;height:120px;display:block}#grid rect{fill:var(--unlit);transition:fill .3s}#grid .lit{fill:var(--mint)}
+.time{grid-column:2;display:flex;justify-content:space-between;padding-top:6px}
+.table{margin-top:clamp(40px,5vw,68px)}#designs{max-height:620px}
+#rows button{background:none;border:0;padding:0;min-height:28px;text-align:left}#rows tr{cursor:pointer}#rows tr:hover td{background:var(--panel)}
+#rows tr.no td{color:var(--soft)}#rows tr.chosen td{font-weight:620;background:var(--panel)}#rows tr.pinned td{background:var(--panel)}#rows tr.chosen td:first-child{box-shadow:inset 4px 0 var(--ink)}#rows tr.pinned td:first-child{box-shadow:inset 4px 0 var(--edge)}
+#rows td:first-child,#designs th:first-child{padding-left:14px}
+@media(max-width:1080px){.view{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.work{grid-template-columns:minmax(0,1fr)}form{position:static}form .seg{display:flex}form .seg label{flex:1 1 auto}#answer{grid-template-columns:minmax(0,1fr)}#status{text-align:left;max-width:none}}
+@media(max-width:560px){#stats{grid-template-columns:1fr 1fr}form .seg{display:grid}#grid{height:96px}.matrix{padding:14px 12px 8px}}
+__TOP__
+<main id="main"><div class="wrap">
+<div class="head"><h1>Find the lightest model that is still accurate enough</h1>
+<p>Set the limits your device allows. The explorer ranks 36 designs from the original split of 35 training, 8 validation and 8 test people. Each result averages three training seeds.</p></div>
+<div class="work">
 <form id="settings">
 <div class="limit"><label>MACs per window<input type="number" id="cap" required min="0" step="1" value="100000"></label><input type="range" data-for="cap" aria-label="MACs per window slider" min="0" max="135000" step="1000" value="100000"></div>
 <div class="limit"><label>File limit (KiB)<input type="number" id="size" required min="0" step="any" value="32"></label><input type="range" data-for="size" aria-label="File limit slider" min="0" max="32" step="0.5" value="32"></div>
 <div class="limit"><label>Allowed F1 drop<input type="number" id="loss" required min="0" max="1" step="any" value="0.02"></label><input type="range" data-for="loss" aria-label="Allowed F1 drop slider" min="0" max="0.2" step="0.005" value="0.02"></div>
-<fieldset><legend>Sensor input</legend><div class="seg"><label><input type="radio" name="sensor" value="" checked>All inputs</label><label><input type="radio" name="sensor" value="ACC">Accelerometer</label><label><input type="radio" name="sensor" value="GYRO">Gyroscope</label><label><input type="radio" name="sensor" value="FUSION">Both sensors</label></div></fieldset>
-<fieldset><legend>Precision</legend><div class="seg"><label><input type="radio" name="precision" value="" checked>All formats</label><label><input type="radio" name="precision" value="INT8">INT8</label><label><input type="radio" name="precision" value="FP16">FP16</label><label><input type="radio" name="precision" value="FP32">FP32</label></div></fieldset>
-<button type="button" id="reset" class="btn">Reset</button></form>
-<main><div><div class="panel"><b>a</b><h2>Recognition versus computation</h2><span>Validation</span></div>
-<div class="plot"><svg id="plot" role="img" aria-label="Validation macro F1 by MAC count with eligibility thresholds and selected design"></svg><div id="tip" hidden></div></div>
-<p class="minor">Green points meet all limits. The orange ring marks the selection. Dashed lines show the MAC budget and F1 floor when in range. Overlapping designs appear in the table below. Lines join sampling rates of 2, 5, 10 and 20 Hz. Select a point or table row to inspect that design.</p></div>
-<div aria-live="polite"><div class="panel"><b>b</b><h2 id="choice"></h2><span id="role"></span></div><p class="minor" id="status"></p><div id="stats"></div><div id="results"><h3>Test F1 by activity</h3><div id="classes"></div><p id="interval" class="minor"></p></div></div></main>
-<section class="table"><div class="row"><h2>Design comparison</h2><button type="button" id="export" class="btn">Download filtered CSV</button></div>
-<p class="minor">Designs that meet all limits appear first, ordered by MACs, file size and then higher validation F1. The reference uses both sensors at 20 Hz with FP32. Test scores never determine eligibility.</p>
-<div class="scroll" tabindex="0" role="region" aria-label="Design comparison table"><table><thead><tr><th>Input</th><th>Hz</th><th>Format</th><th>MACs</th><th>KiB</th><th>Validation F1</th><th>Test F1</th><th>95% CI</th><th>Eligible</th></tr></thead><tbody id="rows"></tbody></table></div></section>
-<footer class="site"><p class="minor">WISDM · 35 training, 8 validation and 8 test participants. Intervals use 2,000 participant bootstrap samples. MACs count convolution and dense operations. Device energy remains unmeasured.</p><p><a href="https://github.com/MEdOrys/TinyStride">Repository</a> &nbsp;·&nbsp; <a href="https://github.com/MEdOrys/TinyStride/blob/main/report/TinyStride_Technical_Report.pdf">Report</a> &nbsp;·&nbsp; <a href="https://github.com/MEdOrys/TinyStride/blob/main/poster/TinyStride_Yilin_Wang.pdf">Poster</a></p><p>Data: G. Weiss (2019), <a href="https://doi.org/10.24432/C5HK59">WISDM Smartphone and Smartwatch Activity and Biometrics Dataset</a>, UCI Machine Learning Repository, CC BY 4.0. Results are aggregates.</p></footer>
+<fieldset><legend>Sensors</legend><div class="seg"><label><input type="radio" name="sensor" value="" checked>All</label><label><input type="radio" name="sensor" value="FUSION">Both</label><label><input type="radio" name="sensor" value="ACC">Accelerometer</label><label><input type="radio" name="sensor" value="GYRO">Gyroscope</label></div></fieldset>
+<fieldset><legend>Number format</legend><div class="seg"><label><input type="radio" name="precision" value="" checked>All</label><label><input type="radio" name="precision" value="INT8">INT8</label><label><input type="radio" name="precision" value="FP16">FP16</label><label><input type="radio" name="precision" value="FP32">FP32</label></div></fieldset>
+<button type="button" id="reset" class="btn">Reset to the published limits</button></form>
+<div>
+<div aria-live="polite"><div id="answer"><div><p id="role"></p><h2 id="choice"></h2></div><p id="status"></p><button type="button" class="btn" id="back" hidden>Back to the selected design</button></div><div id="stats"></div></div>
+<div class="view"><figure><h3>Validation score against computation</h3><div class="chart" id="plot"></div>
+<figcaption>Filled marks meet every limit. The ring marks the design shown above. Dashed lines show the MAC limit and the F1 floor when they are in range. Lines join 2, 5, 10 and 20 Hz. Select a mark or a table row to inspect that design.</figcaption></figure>
+<div id="results"><h3>Test F1 by activity</h3><div id="classes"></div><p id="interval" class="note"></p></div></div>
+<div class="input"><div class="bar"><h3>What the model reads in one window</h3><p id="reads" class="soft"></p></div>
+<div class="matrix" aria-hidden="true"><div class="axes"><span>ax</span><span>ay</span><span>az</span><span>gx</span><span>gy</span><span>gz</span></div><svg id="grid" viewBox="0 0 996 120" preserveAspectRatio="none"></svg><div class="time"><span>0 s</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5 s</span></div></div></div>
+</div></div>
+<section class="table"><div class="bar"><div><h2>All designs in rank order</h2><p class="note" style="margin-top:8px">Designs that meet every limit come first, ordered by MACs, file size and then higher validation F1. The reference uses both sensors at 20 Hz with FP32. Test scores never decide eligibility.</p></div><button type="button" id="export" class="btn">Download filtered CSV</button></div>
+<div class="scroll" id="designs" tabindex="0" role="region" aria-label="Design comparison table"><table><thead><tr><th scope="col">Sensors</th><th scope="col">Rate</th><th scope="col">Format</th><th scope="col">MACs</th><th scope="col">KiB</th><th scope="col">Validation F1</th><th scope="col">Test F1</th><th scope="col">95% CI</th><th scope="col">Eligible</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="note" style="margin-top:12px">Intervals use 2,000 participant bootstrap samples over eight test people. The <a href="validation.html">five-fold study</a> tests the same 36 designs on all 51.</p></section>
+</div></main>
+__FOOT__
 <script>
-const data=__SUMMARY__;
-const el=id=>document.getElementById(id), fmt=x=>x.toFixed(3), names={ACC:'Accelerometer',GYRO:'Gyroscope',FUSION:'Both sensors'};
-const form=el('settings'), int=x=>x.toLocaleString('en-US'), key=d=>d.sensor+d.rate_hz+d.precision, title=d=>names[d.sensor]+' · '+d.rate_hz+' Hz · '+d.precision;
+const data=__DATA__;
+__CHARTS__
+const form=el('settings'), fmt=v=>v.toFixed(3), key=d=>d.sensor+d.rate_hz+d.precision, title=d=>name(d.sensor)+', '+d.rate_hz+' Hz, '+d.precision;
 const reference=data.find(x=>x.sensor==='FUSION'&&x.rate_hz===20&&x.precision==='FP32');
-const signed=(x,n,unit='')=>(x<0?'−':x>0?'+':'')+Math.abs(x).toFixed(n)+unit;
 let filtered=[], pinned=null, view={};
 
 for(let c=0;c<6;c++)for(let t=0;t<100;t++){
@@ -114,48 +66,44 @@ for(let c=0;c<6;c++)for(let t=0;t<100;t++){
 function matrix(d){
  const every=d?20/d.rate_hz:0, on=c=>d&&(d.sensor==='FUSION'||(d.sensor==='ACC')===(c<3));
  [...el('grid').children].forEach((r,i)=>r.classList.toggle('lit',Boolean(on(Math.floor(i/100))&&i%100%every===0)));
- el('reads').innerHTML=d?'<strong>'+100/every+' time steps × '+(d.sensor==='FUSION'?6:3)+' channels</strong> of the reference’s 100 × 6':'No design selected';
+ el('reads').textContent=d?100/every+' time steps × '+(d.sensor==='FUSION'?6:3)+' channels. The reference reads 100 × 6.':'No design selected';
 }
-function chart(){
- const {rows,pick,show,cap,floor}=view, W=el('plot').parentNode.clientWidth, H=Math.max(300,Math.min(400,W*.58)), L=38, R=W-8, T=30, B=H-44;
- const x=v=>L+(R-L)*v/135000, y=v=>B-(B-T)*(v-.55)/.45, text=(a,b,s,o='')=>'<text x="'+a+'" y="'+b+'" '+o+'>'+s+'</text>';
- let html='', labels='';
- if(floor<=1&&cap>0)html+='<rect fill="var(--wash)" x="'+L+'" y="'+T+'" width="'+(Math.min(x(cap),R)-L)+'" height="'+(Math.min(y(floor),B)-T)+'"/>';
- for(const t of [.6,.7,.8,.9,1])html+='<path stroke="var(--line)" d="M'+L+' '+y(t)+'H'+R+'"/>'+text(L-9,y(t)+4,t.toFixed(1),'text-anchor="end"');
- for(const t of [0,30000,60000,90000,120000])html+=text(x(t),B+20,t/1000,'text-anchor="middle"');
- html+=text(0,14,'Validation macro F1')+text(R,H-4,'MACs per window (thousands)','text-anchor="end"');
- for(const s of ['GYRO','ACC','FUSION']){
-  const line=rows.filter(d=>d.sensor===s).sort((a,b)=>a.rate_hz-b.rate_hz).filter((d,i,a)=>!i||d.rate_hz!==a[i-1].rate_hz);
-  if(!line.length)continue;
-  html+='<path fill="none" stroke="var(--mute)" stroke-width="1.5" d="M'+line.map(d=>x(d.macs)+' '+y(d.val_f1)).join('L')+'"/>';
-  const end=line.at(-1);labels+=text(R,y(end.val_f1)+(s==='FUSION'?-13:24),names[s],'font-weight="600" text-anchor="end" stroke="var(--paper)" stroke-width="4" paint-order="stroke"');
+function plot(W){
+ const {rows,show,cap,floor}=view, H=Math.min(440,Math.max(320,W*.72)), top=135000;
+ const a=axes({W,H,l:42,x:[0,top],y:[.55,1],xt:[0,30000,60000,90000,120000],yt:[.6,.7,.8,.9,1],xf:v=>v/1000,yf:v=>v.toFixed(1),yl:'Validation macro F1',xl:'MACs per window (thousands)'});
+ let s='',names='';
+ if(floor<=1&&cap>0)s+='<rect fill="var(--panel)" x="'+a.X(0)+'" y="'+a.Y(1)+'" width="'+(a.X(Math.min(cap,top))-a.X(0))+'" height="'+(a.Y(Math.max(floor,.55))-a.Y(1))+'"/>';
+ s+=a.s;
+ for(const k of ['GYRO','ACC','FUSION']){
+  const d=rows.filter(r=>r.sensor===k).sort((p,q)=>p.rate_hz-q.rate_hz).filter((r,i,z)=>!i||r.rate_hz!==z[i-1].rate_hz);if(!d.length)continue;
+  s+=path(d.map(r=>[a.X(r.macs),a.Y(r.val_f1)]),SENSOR[k][1],1.5);
+  const e=d.at(-1);names+=text(W-16,a.Y(e.val_f1)+(k==='FUSION'?-14:26),name(k),'end','strong" stroke="var(--paper)" stroke-width="4" paint-order="stroke');
  }
- const dash='stroke="var(--rust)" stroke-width="1.5" stroke-dasharray="5 4"';
- if(cap<=135000)html+='<path '+dash+' d="M'+x(cap)+' '+T+'V'+B+'"/>';
- if(floor>=.55)html+='<path '+dash+' d="M'+L+' '+y(floor)+'H'+R+'"/>';
- html+=labels;
- for(const r of [...rows].reverse())html+='<circle cx="'+x(r.macs)+'" cy="'+y(r.val_f1)+'" r="6" fill="var(--'+(r.ok?'green':'mute')+')" stroke="var(--paper)" stroke-width="1.5"/>';
- if(show&&show!==pick)html+='<circle fill="none" stroke="var(--ink)" stroke-width="2" r="11" cx="'+x(show.macs)+'" cy="'+y(show.val_f1)+'"/>';
- if(pick)html+='<circle fill="none" stroke="var(--rust)" stroke-width="3" r="11" cx="'+x(pick.macs)+'" cy="'+y(pick.val_f1)+'"/>';
+ if(cap<=top)s+=line(a.X(cap),a.Y(1),a.X(cap),a.Y(.55),'var(--ink)',1.3,'5 4');
+ if(floor>=.55&&floor<=1)s+=line(a.X(0),a.Y(floor),W-16,a.Y(floor),'var(--ink)',1.3,'5 4');
+ for(const r of [...rows].reverse())s+=mark(SENSOR[r.sensor][2],a.X(r.macs),a.Y(r.val_f1),6,SENSOR[r.sensor][1],!r.ok);
+ if(show)s+='<circle fill="none" stroke="var(--ink)" stroke-width="2.5" r="12" cx="'+a.X(show.macs)+'" cy="'+a.Y(show.val_f1)+'"/>';
+ s+=names;
  const seen=new Set();
- for(const r of rows){const g=r.sensor+r.rate_hz;if(seen.has(g))continue;seen.add(g);html+='<circle class="hit" data-key="'+key(r)+'" r="15" cx="'+x(r.macs)+'" cy="'+y(r.val_f1)+'"/>';}
- el('plot').setAttribute('viewBox','0 0 '+W+' '+H);el('plot').style.height=H+'px';
- el('plot').innerHTML='<g fill="var(--soft)">'+html+'</g>';el('tip').hidden=true;
+ for(const r of rows){const g=r.sensor+r.rate_hz;if(seen.has(g))continue;seen.add(g);
+  s+='<circle class="hit" data-key="'+key(r)+'" data-tip="'+name(r.sensor)+', '+r.rate_hz+' Hz\n'+int(r.macs)+' MACs\n'+rows.filter(q=>q.sensor===r.sensor&&q.rate_hz===r.rate_hz).map(q=>q.precision+' '+fmt(q.val_f1)+(q.ok?', eligible':'')).join('\n')+'" r="16" cx="'+a.X(r.macs)+'" cy="'+a.Y(r.val_f1)+'"/>'}
+ return {H,s};
 }
 function render(){
- const {rows,pick,floor,valid}=view, q=view.show=rows.find(d=>key(d)===pinned)||pick;
- el('choice').textContent=q?title(q):valid?'No eligible design':'Check the limits';
- el('role').textContent=q&&q!==pick?'Inspected design':'Selected design';
- el('status').textContent=valid?rows.filter(x=>x.ok).length+' of '+rows.length+' eligible · Validation floor '+floor.toFixed(5):'Enter nonnegative limits and an F1 drop between 0 and 1.';
- if(q&&q!==pick)el('status').textContent+=q.ok?' · This design is eligible but costs more or ranks lower than the selection.':' · This design misses at least one limit.';
- el('stats').innerHTML=q?[[int(q.macs),'MACs',signed(100*(q.macs/reference.macs-1),1,'%')],[int(q.size_bytes),'Bytes',signed(100*(q.size_bytes/reference.size_bytes-1),1,'%')],[fmt(q.val_f1),'Val F1',signed(q.val_f1-reference.val_f1,3)],[fmt(q.test_f1),'Test F1',signed(q.test_f1-reference.test_f1,3)]].map(([v,k,d])=>'<div><strong>'+v+'</strong><small>'+k+'</small><small>'+(q===reference?'Reference':d+' vs ref.')+'</small></div>').join(''):'Adjust the limits or reset to the published design.';
+ const {rows,pick,floor,valid}=view, q=view.show=rows.find(d=>key(d)===pinned)||pick, other=q&&q!==pick;
+ el('choice').textContent=q?title(q):valid?'No design meets these limits':'Check the limits';
+ el('role').textContent=!q?'':other?'Inspected design':'Selected design';el('back').hidden=!(other&&pick);
+ el('status').textContent=valid?rows.filter(x=>x.ok).length+' of '+rows.length+' designs qualify.\nValidation floor '+floor.toFixed(5)+'.':'Enter limits of zero or more and an F1 drop between 0 and 1.';
+ if(other)el('status').textContent+=q.ok?' This design qualifies but ranks lower.':' This design misses at least one limit.';
+ const share=(v,r)=>signed(100*(v/r-1),1)+'%';
+ el('stats').innerHTML=q?[[int(q.macs),'MACs',share(q.macs,reference.macs)],[int(q.size_bytes),'Bytes',share(q.size_bytes,reference.size_bytes)],[fmt(q.val_f1),'Validation F1',signed(q.val_f1-reference.val_f1,3)],[fmt(q.test_f1),'Test F1',signed(q.test_f1-reference.test_f1,3)]].map(([v,k,d])=>'<div><strong>'+v+'</strong><small>'+k+'</small><small>'+(key(q)===key(reference)?'Reference':d+' vs reference')+'</small></div>').join(''):'<p class="soft" style="grid-column:1/-1">Raise a limit, allow a larger F1 drop, or reset to the published limits.</p>';
  el('results').hidden=!q;
  if(q){
-  el('classes').innerHTML=['Walking','Jogging','Stairs','Sitting','Standing'].map(k=>'<div><span>'+k+'</span><span class="bar" aria-hidden="true"><i style="width:'+100*q['f1_'+k]+'%"></i><u style="left:'+100*reference['f1_'+k]+'%"></u></span><span>'+fmt(q['f1_'+k])+'</span></div>').join('');
-  el('interval').textContent='Test macro F1, 95% CI '+fmt(q.ci_low)+'–'+fmt(q.ci_high)+' · Accuracy '+(q.test_accuracy*100).toFixed(2)+'%. Vertical marks show the 20 Hz FP32 reference.';
+  el('classes').innerHTML=['Walking','Jogging','Stairs','Sitting','Standing'].map(k=>'<div><span>'+k+'</span><span class="gauge" aria-hidden="true"><i style="background:'+SENSOR[q.sensor][1]+';width:'+100*q['f1_'+k]+'%"></i><u style="left:'+100*reference['f1_'+k]+'%"></u></span><span>'+fmt(q['f1_'+k])+'</span></div>').join('');
+  el('interval').textContent='Test macro F1, 95% CI '+fmt(q.ci_low)+'–'+fmt(q.ci_high)+'. Accuracy '+pct(q.test_accuracy)+'. Vertical marks show the 20 Hz FP32 reference.';
  }
- matrix(q);chart();
- el('rows').innerHTML=rows.map(x=>'<tr data-key="'+key(x)+'" class="'+(x===pick?'chosen ':'')+(x===q&&q!==pick?'pinned ':'')+(x.ok?'':'no')+'">'+['<button type="button" aria-label="Inspect '+title(x)+'">'+names[x.sensor]+'</button>',x.rate_hz,x.precision,int(x.macs),(x.size_bytes/1024).toFixed(2),fmt(x.val_f1),fmt(x.test_f1),fmt(x.ci_low)+' – '+fmt(x.ci_high),x.ok?'Yes':'—'].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('');
+ matrix(q);hide();chart('plot','Validation macro F1 by MAC count with the limits and the selected design',plot);
+ el('rows').innerHTML=rows.map(x=>'<tr data-key="'+key(x)+'" class="'+(x===pick?'chosen ':'')+(x===q&&other?'pinned ':'')+(x.ok?'':'no')+'">'+['<button type="button" aria-label="Inspect '+title(x)+'">'+tag(x.sensor)+'</button>',x.rate_hz+' Hz',x.precision,int(x.macs),kib(x.size_bytes),fmt(x.val_f1),fmt(x.test_f1),fmt(x.ci_low)+' – '+fmt(x.ci_high),x.ok?'Yes':'No'].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('');
 }
 function update(){
  const cap=+el('cap').value, floor=reference.val_f1-Number(el('loss').value), valid=form.checkValidity(), want={sensor:form.elements.sensor.value,precision:form.elements.precision.value};
@@ -166,7 +114,7 @@ function update(){
  view={rows,pick:rows.find(d=>d.ok),valid,cap:valid?cap:Infinity,floor:valid?floor:0};
  render();
 }
-function inspect(k){pinned=pinned===k||(view.pick&&key(view.pick)===k)?null:k;render();}
+function inspect(k){pinned=pinned===k||(view.pick&&key(view.pick)===k)?null:k;render()}
 form.addEventListener('input',e=>{
  const t=e.target;
  if(t.dataset.for)el(t.dataset.for).value=t.value;
@@ -175,19 +123,12 @@ form.addEventListener('input',e=>{
 });
 form.onsubmit=e=>e.preventDefault();
 el('reset').onclick=()=>{HTMLFormElement.prototype.reset.call(form);update()};
+el('back').onclick=()=>{pinned=null;render()};
 el('rows').onclick=e=>{
  const k=e.target.closest('tr').dataset.key, keyboard=e.detail===0;inspect(k);
  if(keyboard)el('rows').querySelector('[data-key="'+k+'"] button').focus({preventScroll:true});
 };
 el('plot').onclick=e=>{if(e.target.dataset.key)inspect(e.target.dataset.key)};
-el('plot').onpointermove=e=>{
- const k=e.target.dataset.key, tip=el('tip');tip.hidden=!k;if(!k)return;
- const d=view.rows.find(r=>key(r)===k), group=view.rows.filter(r=>r.sensor===d.sensor&&r.rate_hz===d.rate_hz);
- tip.innerHTML='<b>'+names[d.sensor]+' · '+d.rate_hz+' Hz</b>'+int(d.macs)+' MACs<br>'+group.map(r=>r.precision+' '+fmt(r.val_f1)+(r.ok?' · eligible':'')).join('<br>');
- const px=+e.target.getAttribute('cx'), py=+e.target.getAttribute('cy');
- tip.style.left=(px>el('plot').clientWidth/2?px-tip.offsetWidth-16:px+16)+'px';tip.style.top=Math.max(0,py-20)+'px';
-};
-el('plot').onpointerleave=()=>el('tip').hidden=true;
 el('export').onclick=()=>{
  const keys=Object.keys(filtered[0]);
  const csv=[keys.join(','),...filtered.map(x=>keys.map(k=>x[k]).join(','))].join('\n');
@@ -195,5 +136,4 @@ el('export').onclick=()=>{
  link.download='TinyStride_designs.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1500);
 };
 update();
-let width=innerWidth;addEventListener('resize',()=>{if(innerWidth!==width){width=innerWidth;chart()}});
 </script></body></html>
