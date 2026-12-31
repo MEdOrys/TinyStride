@@ -10,7 +10,7 @@ Both studies build on the [five-fold participant validation](../validation/READM
 
 ![Gain from the gyroscope by sampling rate, by activity, and accuracy against computation](../docs/assets/gyroscope.png)
 
-**Figure 1 | The value of a gyroscope depends on the sampling rate.** All panels show INT8 models. **a**, Pooled macro F1 with both sensors minus accelerometer only, with the five fold differences. **b**, The same gain by activity at 5 and 10 Hz. **c**, Pooled macro F1 against computation. Error bars show 95% participant bootstrap intervals.
+**Figure 1 | The value of a gyroscope depends on the sampling rate.** All panels show INT8 models. **a**, Pooled macro F1 with both sensors minus accelerometer only, with the five fold differences. **b**, The same gain by activity at 5 and 10 Hz. **c**, Pooled macro F1 against computation. Error bars show 95% participant bootstrap intervals. Points in **a** and **b** are filled where the interval excludes zero.
 
 | Rate, INT8 | Accelerometer | Both sensors | Gain (pp, 95% CI) | People better / worse | MACs, accelerometer / both |
 |:--|--:|--:|--:|--:|--:|
