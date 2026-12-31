@@ -6,32 +6,36 @@
 <meta property="og:url" content="https://medorys.github.io/TinyStride/validation.html"><meta property="og:image" content="https://medorys.github.io/TinyStride/social.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2300786b'/%3E%3Cpath d='M5 19c3-11 6-11 9-2s6 9 13-6' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
+:root{color-scheme:light dark;--paper:#fcfcf9;--raise:#fff;--ink:#142f40;--soft:#4a6170;--line:#d3dedc;--edge:#8ba0a4;--green:#00786b;--wash:#e2f1ed;--rust:#ad4a1c;--mute:#93a5ae;--on:#fff;
+--deep:#0f2c38;--lit:#83d8c5;--unlit:#28505c;--deepink:#e8f2f2;--deepsoft:#a5bfc4;--serif:Georgia,'Times New Roman',serif}
+@media(prefers-color-scheme:dark){:root{--paper:#0f1e27;--raise:#172c37;--ink:#e6eff0;--soft:#a7bac2;--line:#2b434e;--edge:#5d7b86;--green:#4cc3b1;--wash:#17403f;--rust:#f2915f;--mute:#6a8590;--on:#0a1c24;--deep:#152f3b}}
+
 *{box-sizing:border-box}
-body{margin:auto;padding:24px 5% 50px;max-width:1280px;color:#142f40;background:#fcfcf9;font:16px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+body{margin:auto;padding:0 5% 50px;max-width:1280px;color:var(--ink);background:var(--paper);font:16px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
 header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-header{border-bottom:2px solid;padding-bottom:13px}header b{font-size:24px;color:#007465}
-a{color:#006c61;text-underline-offset:4px}nav{display:flex;flex-wrap:wrap;gap:16px;font-size:14px}
-h1,h2,p{margin:0}h1{font:600 clamp(35px,4.5vw,60px)/1.07 Georgia,serif;letter-spacing:-1.2px;margin:12px 0}
-h2{font:600 26px Georgia,serif;margin-bottom:10px}p{max-width:85ch;color:#475e6d}
-section,footer{margin-top:30px;padding-top:20px;border-top:1px solid #adc1c1}
-.tag{margin-top:30px;font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:#006c61;font-weight:bold}
+header{border-bottom:2px solid;padding-bottom:13px}header b{font-size:24px;color:var(--green)}
+a{color:var(--green);text-underline-offset:4px}nav{display:flex;flex-wrap:wrap;gap:16px;font-size:14px}
+h1,h2,p{margin:0}h1{font:600 clamp(35px,4.5vw,60px)/1.07 var(--serif);letter-spacing:-1.2px;margin:12px 0}
+h2{font:600 26px var(--serif);margin-bottom:10px}p{max-width:85ch;color:var(--soft)}
+section,footer{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
+.tag{margin-top:30px;font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--green);font-weight:bold}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:5%}.grid>div{min-width:0}
-#stats{display:grid;grid-template-columns:repeat(3,1fr);background:#e6f2ef;margin:16px 0 25px}
-#stats div{padding:16px 5%}#stats strong{display:block;font:600 34px Georgia,serif;color:#00675b}
-small,label,footer,#stats{font-size:14px}small{display:block;color:#445966;margin:6px 0}
-select{font:inherit;font-weight:600;color:#143644;border:1px solid #779696;border-radius:4px;background:white;padding:8px;max-width:100%}
+#stats{display:grid;grid-template-columns:repeat(3,1fr);background:var(--wash);margin:16px 0 25px}
+#stats div{padding:16px 5%}#stats strong{display:block;font:600 34px var(--serif);color:var(--green)}
+small,label,footer,#stats{font-size:14px}small{display:block;color:var(--soft);margin:6px 0}
+select{font:inherit;font-weight:600;color:var(--ink);border:1px solid var(--edge);border-radius:4px;background:var(--raise);padding:8px;max-width:100%}
 .scroll{overflow:auto;margin:14px 0}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}
-td,th{text-align:right;border-bottom:1px solid #d6e0e0;padding:9px 10px}td:first-child,th:first-child,.left{text-align:left;padding-left:0}
-th{color:#40616a}svg{display:block;width:100%;height:auto;margin-top:12px}svg text{font:13px system-ui;fill:#365362}
-#paired{margin-top:12px}summary{font-weight:600;cursor:pointer;color:#006c61}
+td,th{text-align:right;border-bottom:1px solid var(--line);padding:9px 10px}td:first-child,th:first-child,.left{text-align:left;padding-left:0}
+th{color:var(--soft)}svg{display:block;width:100%;height:auto;margin-top:12px}svg text{font:13px system-ui;fill:var(--soft)}
+#paired{margin-top:12px}summary{font-weight:600;cursor:pointer;color:var(--green)}
 @media(max-width:720px){.grid,#stats{grid-template-columns:1fr;gap:12px}#stats div{padding:10px 15px}#stats strong{font-size:28px}section{margin-top:20px}}
 
-body{line-height:1.6}header.site{display:flex;align-items:center;justify-content:space-between;gap:12px 28px;flex-wrap:wrap;border-bottom:1px solid #142f40;padding-bottom:14px}
-header.site b a{color:#142f40;text-decoration:none;font:600 26px Georgia,serif;letter-spacing:-.4px}
-header.site nav{display:flex;flex-wrap:wrap;gap:6px 24px;font-size:14px}header.site nav a{color:#3f5866;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}
-header.site nav a:hover{color:#006c61;border-color:#9cc7bf}header.site nav a[aria-current]{color:#006c61;font-weight:650;border-color:#007465}
-a:focus-visible,select:focus-visible,input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #7fc4b8;outline-offset:2px}
-footer.site{display:block;border-top:1px solid #142f40;margin-top:40px;padding-top:16px;font-size:13px;color:#536774}footer.site p{max-width:none;font-size:13px}
+header.site{display:flex;align-items:center;justify-content:space-between;gap:12px 28px;flex-wrap:wrap;border-bottom:1px solid var(--ink);padding:24px 0 14px}
+header.site b a{color:var(--ink);text-decoration:none;font:600 26px var(--serif);letter-spacing:-.4px}
+header.site nav{display:flex;flex-wrap:wrap;gap:6px 24px;font-size:14px}header.site nav a{color:var(--soft);text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}
+header.site nav a:hover{color:var(--green);border-color:var(--edge)}header.site nav a[aria-current]{color:var(--green);font-weight:650;border-color:var(--green)}
+:focus-visible{outline:3px solid var(--rust);outline-offset:2px}
+footer.site{display:block;border-top:1px solid var(--ink);margin-top:40px;padding-top:16px;font-size:13px;color:var(--soft)}footer.site p{max-width:none;font-size:13px}footer.site a{color:var(--green);text-underline-offset:4px}
 </style></head>
 <body>
 <header class="site"><b><a href="https://medorys.github.io/TinyStride/">TinyStride</a></b><nav aria-label="Site"><a href="https://medorys.github.io/TinyStride/">Design explorer</a><a href="https://medorys.github.io/TinyStride/validation.html" aria-current="page">Five-fold validation</a><a href="https://medorys.github.io/TinyStride/extensions.html">Gyroscope and robustness</a><a href="https://github.com/MEdOrys/TinyStride">GitHub ↗</a></nav></header>
@@ -43,7 +47,7 @@ footer.site{display:block;border-top:1px solid #142f40;margin-top:40px;padding-t
 <div class="row"><h2>Performance on unseen participants</h2><label>View &nbsp;<select id="view"></select></label></div>
 <div aria-live="polite"><p id="definition"></p><div id="stats"></div></div>
 <div class="grid">
-<div><h2>Validation and test scores</h2><small>Macro F1 by fold · <b style="color:#a54820">○ Validation</b> &nbsp; <b style="color:#007465">● Test</b></small><div id="gap"></div></div>
+<div><h2>Validation and test scores</h2><small>Macro F1 by fold · <b style="color:var(--rust)">○ Validation</b> &nbsp; <b style="color:var(--green)">● Test</b></small><div id="gap"></div></div>
 <div><h2>Individual performance</h2><small>Participant counts by macro F1 · 5 percentage points per bin</small><div id="hist"></div></div>
 </div>
 <p id="paired"></p>
@@ -72,7 +76,7 @@ const names={'Reference':'20 Hz FP32 · Both sensors','FUSION 5 Hz INT8':'5 Hz I
 const view=el('view');
 data.participants.slice().reverse().forEach(r=>view.add(new Option(names[r.design],r.design)));
 const txt=(x,y,t,align='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+align+'">'+t+'</text>';
-const line=(x,y,u,v,c='#cddbdc',w=1)=>'<line x1="'+x+'" x2="'+u+'" y1="'+y+'" y2="'+v+'" stroke="'+c+'" stroke-width="'+w+'"/>';
+const line=(x,y,u,v,c='var(--line)',w=1)=>'<line x1="'+x+'" x2="'+u+'" y1="'+y+'" y2="'+v+'" stroke="'+c+'" stroke-width="'+w+'"/>';
 const svg=(id,title,s)=>el(id).innerHTML='<svg role="img" aria-label="'+title+'" viewBox="0 0 460 230">'+s+'</svg>';
 function draw(){
  const key=view.value,sel=key==='Selected by fold',ref=key==='Reference';
@@ -84,11 +88,11 @@ function draw(){
  let s='',h='';
  const start=Math.max(0,Math.min(.7,Math.floor(Math.min(...pairs.flat())*10)/10-.1)),x=v=>65+330*(v-start)/(1-start);
  for(let k=Math.round(start*10);k<=10;k++){let a=x(k/10);s+=line(a,10,a,190)+txt(a,215,k*10+'%')}
- pairs.forEach(([v,t],i)=>{let y=25+37*i;s+=txt(0,y+4,'Fold '+(i+1),'start')+line(x(v),y,x(t),y,'#93a7ad',3)+'<circle cx="'+x(v)+'" cy="'+y+'" r="6" fill="white" stroke="#a54820" stroke-width="2"/><circle cx="'+x(t)+'" cy="'+y+'" r="4.5" fill="#007465"/>'+txt(458,y+4,pct(t),'end')});
+ pairs.forEach(([v,t],i)=>{let y=25+37*i;s+=txt(0,y+4,'Fold '+(i+1),'start')+line(x(v),y,x(t),y,'var(--mute)',3)+'<circle cx="'+x(v)+'" cy="'+y+'" r="6" fill="var(--paper)" stroke="var(--rust)" stroke-width="2"/><circle cx="'+x(t)+'" cy="'+y+'" r="4.5" fill="var(--green)"/>'+txt(458,y+4,pct(t),'end')});
  svg('gap','Validation and test macro F1 by fold',s);
  const max=Math.ceil(Math.max(...bins.map(b=>b.people))/4)*4;
  for(let i=0;i<=4;i++){let y=190-i*42;h+=line(32,y,432,y)+txt(24,y+4,i*max/4,'end')+txt(32+100*i,215,25*i+'%')}
- bins.forEach((r,i)=>{let a=r.people*168/max;h+='<rect x="'+(33+20*i)+'" y="'+(190-a)+'" width="18" height="'+a+'" fill="#007465"><title>'+pct(r.low)+' – '+pct(r.high)+' · '+r.people+' people</title></rect>';if(a)h+=txt(42+20*i,185-a,r.people)});
+ bins.forEach((r,i)=>{let a=r.people*168/max;h+='<rect x="'+(33+20*i)+'" y="'+(190-a)+'" width="18" height="'+a+'" fill="var(--green)"><title>'+pct(r.low)+' – '+pct(r.high)+' · '+r.people+' people</title></rect>';if(a)h+=txt(42+20*i,185-a,r.people)});
  svg('hist','Distribution of participant macro F1',h);
  table('classes',['Activity','F1'],data.activities.filter(r=>r.design===key).map(r=>[r.activity,pct(r.f1)]));
  table('bins',['F1 range','Participants'],bins.map(r=>[Math.round(100*r.low)+'–'+Math.round(100*r.high)+'%',r.people]));
