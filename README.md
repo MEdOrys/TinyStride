@@ -1,3 +1,5 @@
+<a href="https://medorys.github.io/TinyStride/"><img src="docs/banner.png" width="100%" alt="Original single-split study. Model input per five-second window. The 20 Hz reference reads 100 time steps and uses 125,392 MACs. The selected 5 Hz design reads 25 time steps and uses 31,024 MACs."></a>
+
 # TinyStride
 
 ### Sampling rate and quantization for wrist activity recognition
@@ -23,7 +25,10 @@ Both fixed designs use both wrist sensors. We refit each network, calibrated INT
 
 **How much computation can a wrist classifier save while preserving recognition performance?** On five WISDM activities, a 5 Hz model using both sensors and INT8 weights required **75.3% fewer multiply–accumulates** per window than the 20 Hz FP32 reference. Its test macro F1 was **0.808**, compared with **0.802** for the reference.
 
-![Sampling frequency versus macro F1 for three sensor inputs, alongside MAC counts and model file sizes for the reference and selected designs](docs/overview.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/overview-dark.png">
+  <img src="docs/overview.png" alt="Sampling frequency versus macro F1 for three sensor inputs, alongside MAC counts and model file sizes for the reference and selected designs">
+</picture>
 
 **Figure 1.** **a**, Test macro F1 at four simulated sampling rates, averaged over three seeds with FP32 weights. **b**, The selected model processes 25 time steps per window instead of 100. Fewer time steps reduce computation. Integer quantization reduces file size. [Figure source](docs/overview.py)
 
