@@ -6,6 +6,21 @@
 
 [Research poster](poster/TinyStride_Yilin_Wang.pdf) · [Technical report](report/TinyStride_Technical_Report.pdf) · [Results](results/summary.csv) · [Reproduction guide](docs/REPRODUCE.md)
 
+## Five-fold participant validation · interim results
+
+**2 of 5 folds completed · 216 of 540 evaluations · 20 of 51 held-out participants.** Each fold used 33 training, 8 validation and 10 test participants. All scores are macro F1 averaged over three training seeds.
+
+| Fold | Fixed 5 Hz INT8 validation | Fixed 5 Hz INT8 test | 20 Hz FP32 test | Validation-selected model | Selected validation | Selected test |
+|:--|--:|--:|--:|:--|--:|--:|
+| 1 | 73.69% | 80.32% | 81.50% | Both sensors · 10 Hz INT8 | 78.14% | 82.80% |
+| 2 | 77.44% | 76.17% | 77.46% | Accelerometer · 5 Hz INT8 | 80.34% | 81.28% |
+
+Both fixed designs use both wrist sensors. We refit each network, calibrated INT8 using training windows and locked each fold’s choice using the original validation rule before testing. Fold 1 had three eligible designs and fold 2 had 18. These preliminary scores cover two folds only. Pooled estimates and participant-level uncertainty await all five folds.
+
+[Fold summary](results/validation/folds.csv) · [216 evaluation records](results/validation/core_runs.csv)
+
+## Original single-split study
+
 **How much computation can a wrist classifier save while preserving recognition performance?** On five WISDM activities, a 5 Hz model using both sensors and INT8 weights required **75.3% fewer multiply–accumulates** per window than the 20 Hz FP32 reference. Its test macro F1 was **0.808**, compared with **0.802** for the reference.
 
 ![Sampling frequency versus macro F1 for three sensor inputs, alongside MAC counts and model file sizes for the reference and selected designs](docs/overview.png)
