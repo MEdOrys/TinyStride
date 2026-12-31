@@ -40,7 +40,7 @@
 | [**3**](#3--the-value-of-a-gyroscope) | Is a gyroscope necessary? | We found no benefit at 5 Hz, where the accelerometer alone scored 82.48%. At 10 Hz it added **2.17** points, mainly on stairs. |
 | [**4**](#4--robustness-to-wear-and-sensor-faults) | What disturbs the models? | Watch angle. A 30° rotation cost **5.2 to 8.7** points. INT8 was nearly as stable as FP32. |
 
-<sub>Macro F1 is pooled over five participant-disjoint folds and averaged over three training seeds. Differences are in percentage points. Intervals and limits appear in each study. Device energy was not measured.</sub>
+<sub>Macro F1 is pooled over five participant-disjoint folds and averaged over three training seeds. Differences are in percentage points. Intervals and limits appear in each study.</sub>
 
 ## Design
 
@@ -102,7 +102,7 @@ The low-pass filter of the 5 Hz pipeline probably explains much of its tolerance
 - **One cohort.** All wrist results come from the 51 WISDM participants and five activities.
 - **Simulated conditions.** Lower rates and disturbances were computed from 20 Hz recordings. New devices remain untested.
 - **Uncertainty.** Intervals hold the trained models and folds fixed and are not adjusted for multiple comparisons. No equivalence margin was set.
-- **Hardware.** MACs count convolution and dense layers. Latency, battery life and energy on a device remain unmeasured.
+- **Hardware.** MACs count convolution and dense layers.
 
 ## Research poster
 

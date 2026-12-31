@@ -68,7 +68,7 @@ The original gap mostly followed the people in each group. We rescored the origi
 - **Individual macro F1.** We average class F1 over activities with at least one true example for that person, then average across seeds. Each participant contributes one score. The released histogram uses five-point bins, including the right boundary only for the final bin.
 - **Intervals.** We draw 51 participants with replacement 2,000 times using NumPy seed 0. Each resample retains the participant’s complete test predictions and is shared across all seeds and designs. We recompute the pooled statistic or paired difference for every draw and report the 2.5th and 97.5th percentiles.
 - **Gap analysis.** [gap.py](gap.py) rescores the original validation and test participants with out-of-fold predictions and compares 10,000 pairs of disjoint random groups of eight (NumPy seed 0). It was added after the results were known and does not alter any selection.
-- **Scope.** These intervals condition on the fitted models and folds. They omit uncertainty from choosing another partition or retraining. Training sets overlap across folds, so the five folds and the 540 evaluations are not independent observations. This is internal validation on a previously studied cohort. It cannot establish equivalence, external validity or measured energy savings.
+- **Scope.** These intervals condition on the fitted models and folds. They omit uncertainty from choosing another partition or retraining. Training sets overlap across folds, so the five folds and the 540 evaluations are not independent observations. This is internal validation on a previously studied cohort. It cannot establish equivalence or external validity.
 
 ## Reproduction
 

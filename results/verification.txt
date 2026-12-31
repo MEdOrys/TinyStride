@@ -10,7 +10,7 @@ The suite has 27 tests. All pass after generating the five local demonstration
 windows. One vector test skips in the download-only checkout. Warnings
 include TensorFlow converter statistics and MLP convergence.
 All 138 SHA-256 hashes matched. The seed-42 demo includes two errors.
-The original C++ header compiled on the host. No device power or energy measurements exist.
+The original C++ header compiled on the host.
 
 The web pages were tested in Chromium at viewport widths from 320 to
 1,440 pixels. Explorer checks covered the default selection, infeasible

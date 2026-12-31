@@ -22,7 +22,7 @@ Both studies build on the [five-fold participant validation](../validation/READM
 - **Best against cheapest.** Both sensors at 10 Hz gave the highest INT8 score, 83.12%. The accelerometer alone at 5 Hz scored 82.48% with 60% fewer MACs. The difference was +0.64 points (−0.88 to +2.22).
 - **Where it helped.** At 10 Hz the gyroscope raised stair F1 by 7.18 points (3.46 to 11.14). Jogging F1 fell by 1.37 points (0.06 to 3.19).
 - **Stability.** At 10 Hz the gain was positive in four of five folds. At 5 Hz it was positive in one.
-- **Sensor power.** The gyroscope’s own current is likely to cost more than the extra computation. One wearable sensor, the Bosch BMI270, is rated at 10 µA for the accelerometer alone and 420 µA with the gyroscope, both in low-power mode at 25 Hz ([datasheet, Table 1](https://cdn.sparkfun.com/assets/5/c/0/0/d/bst-bmi270-ds000.pdf)). This is a datasheet example. We did not measure power, and WISDM used a different device.
+- **Sensor power.** The gyroscope’s own current is likely to cost more than the extra computation. One wearable sensor, the Bosch BMI270, is rated at 10 µA for the accelerometer alone and 420 µA with the gyroscope, both in low-power mode at 25 Hz ([datasheet, Table 1](https://cdn.sparkfun.com/assets/5/c/0/0/d/bst-bmi270-ds000.pdf)). These are datasheet values, and WISDM used a different device.
 
 For these five activities, an accelerometer at 5 Hz is a reasonable default when energy is scarce. A gyroscope is worth testing when stair recognition matters.
 

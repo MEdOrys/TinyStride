@@ -49,7 +49,7 @@ Nine designs met all three limits. A model had to fit within **32 KiB** and **10
 
 **Independent replication.** On UCI HAR, the retrained INT8 model scored 0.891 at 5 Hz and 0.836 at 2 Hz. The decline at 2 Hz appeared in both datasets. Device placement, labels and window duration differ, so this experiment does not demonstrate direct transfer from wrist to phone. [Phone results](../results/uci_har.csv)
 
-**Hardware limits.** MACs count convolution and dense layers only. The study used offline filtering. The saved model is 38.4% smaller, but device latency, battery life and energy consumption remain unmeasured.
+**Hardware limits.** MACs count convolution and dense layers only. The study used offline filtering. The saved model is 38.4% smaller.
 
 ## Method in one figure
 

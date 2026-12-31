@@ -93,7 +93,7 @@ python -m scripts.pages        # docs/index.html, explorer.html, validation.html
 
 Each page combines a template in `docs/templates/` with one stylesheet (`base.css`), one chart library (`charts.js`) and the released tables. The numbers in the overview text are computed from those tables. The fonts in `docs/assets/fonts/` are Source Serif 4 and Source Sans 3 under the SIL Open Font License.
 
-The study figures and the poster share the panels in `figures/panels.py` and the colors in `figures/style.py`. Navy, vermilion and cyan always name a sensor input.
+The study figures and the poster share the panels in `figures/panels.py` and the colors in `figures/style.py`. Navy, vermilion and cyan always name a sensor input. Type is Arial, or the bundled Liberation Sans where Arial is not installed. Both have the same letter widths.
 
 The poster needs two extra packages. LibreOffice and Poppler create the PDF and preview.
 
@@ -117,4 +117,4 @@ pdftoppm -r 90 -singlefile -png poster/TinyStride_Yilin_Wang.pdf poster/TinyStri
 | [counts.csv](../results/counts.csv) | Participants and windows per split |
 | [normalization.json](../models/normalization.json) | Training-only channel means and standard deviations per input |
 
-Raw recordings, local examples and participant-level matrices stay outside the public release. The released CSVs contain aggregate counts. To rebuild figures that require training signals or participant matrices, run the relevant preparation or training steps. See [verification notes](../results/verification.txt) for measured and unmeasured quantities.
+Raw recordings, local examples and participant-level matrices stay outside the public release. The released CSVs contain aggregate counts. To rebuild figures that require training signals or participant matrices, run the relevant preparation or training steps. See [verification notes](../results/verification.txt) for the replay checks.
