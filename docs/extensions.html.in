@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TinyStride | Gyroscope and robustness</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:24px 5% 50px;max-width:1280px;color:#142f40;background:#fcfcf9;font:16px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:2px solid;padding-bottom:13px}header b{font-size:24px;color:#007465}
+a{color:#006c61;text-underline-offset:4px}nav{display:flex;flex-wrap:wrap;gap:16px;font-size:14px}
+h1,h2,p{margin:0}h1{font:600 clamp(35px,4.5vw,60px)/1.07 Georgia,serif;letter-spacing:-1.2px;margin:12px 0}
+h2{font:600 26px Georgia,serif;margin-bottom:10px}p{max-width:85ch;color:#475e6d}
+section,footer{margin-top:30px;padding-top:20px;border-top:1px solid #adc1c1}
+.tag{margin-top:30px;font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:#006c61;font-weight:bold}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:5%}.grid>div{min-width:0}
+#stats{display:grid;grid-template-columns:repeat(3,1fr);background:#e6f2ef;margin:16px 0 25px}
+#stats div{padding:16px 5%}#stats strong{display:block;font:600 34px Georgia,serif;color:#00675b}
+small,label,footer,#stats{font-size:14px}small{display:block;color:#445966;margin:6px 0}
+select{font:inherit;font-weight:600;color:#143644;border:1px solid #779696;border-radius:4px;background:white;padding:8px;max-width:100%}
+.scroll{overflow:auto;margin:14px 0}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}
+td,th{text-align:right;border-bottom:1px solid #d6e0e0;padding:9px 10px}td:first-child,th:first-child,.left{text-align:left;padding-left:0}
+th{color:#40616a}svg{display:block;width:100%;height:auto;margin-top:12px}svg text{font:13px system-ui;fill:#365362}
+#paired{margin-top:12px}summary{font-weight:600;cursor:pointer;color:#006c61}
+@media(max-width:720px){.grid,#stats{grid-template-columns:1fr;gap:12px}#stats div{padding:10px 15px}#stats strong{font-size:28px}section{margin-top:20px}}
+.ctl{display:flex;flex-wrap:wrap;gap:16px;margin:14px 0}.key{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;margin-top:8px}.key i{display:inline-block;width:26px;border-top:3px solid;vertical-align:middle;margin-right:6px}
+</style></head>
+<body>
+<header><b>TinyStride</b><nav><a href="https://medorys.github.io/TinyStride/">Single split</a><a href="https://medorys.github.io/TinyStride/validation.html">Five-fold validation</a><a href="https://github.com/MEdOrys/TinyStride/tree/main/extensions">Methods</a><a href="https://github.com/MEdOrys/TinyStride/tree/main/results/extensions">CSV tables</a></nav></header>
+<main>
+<div class="tag">WISDM wrist study &nbsp; / &nbsp; Extensions</div>
+<h1>Is a gyroscope necessary, and what breaks the model?</h1>
+<p>Both studies use the five-fold design, so every score comes from people the model never saw. Scores are pooled macro F1 averaged over three training seeds. Intervals are 95% participant bootstrap intervals.</p>
+<section><div class="row"><h2>What does the gyroscope add?</h2><label>Format &nbsp;<select id="fmt"><option>INT8</option><option>FP16</option><option>FP32</option></select></label></div>
+<p id="gtext"></p><div id="gain"></div>
+<div class="scroll" id="gyro"></div><small>Gain is both sensors minus accelerometer only, in percentage points. MACs count convolution and dense layers.</small></section>
+<section><h2>How do the models respond to disturbed signals?</h2>
+<p>We disturbed the held-out recordings and did not retrain the models.</p>
+<div class="ctl"><label>Disturbance &nbsp;<select id="kind"></select></label><label id="axl">Axis &nbsp;<select id="axis"><option value="mean">Mean of three</option><option>x</option><option>y</option><option>z</option></select></label><label>Format &nbsp;<select id="rfmt"><option>INT8</option><option>FP32</option></select></label></div>
+<p id="rdef"></p><div class="key" id="key"></div><div id="rob"></div><div class="scroll" id="rtab"></div></section>
+<section><h2>How long should the window be?</h2><p>Networks were retrained at 5 Hz for each window length. Windows overlap by half, so a new prediction arrives every half window.</p><div class="scroll" id="win"></div>
+<small>Change is relative to five seconds, in percentage points. MACs per second assume one prediction every half window.</small></section>
+<section><h2>How to interpret these results</h2><p>The disturbances are simulated and were set before the results were computed. Noise and offsets are scaled to each channel’s spread in this dataset. The higher levels exceed what a working sensor would normally show. Intervals hold the trained models fixed. They are not adjusted for the number of comparisons.</p></section>
+</main><footer><b>TinyStride · Extensions</b><a href="https://github.com/MEdOrys/TinyStride">GitHub repository ↗</a></footer>
+<script>
+const data=__DATA__;
+const el=id=>document.getElementById(id),pct=v=>(100*v).toFixed(2)+'%',pp=v=>(v>0?'+':'')+(100*v).toFixed(2),num=v=>v.toLocaleString('en-US');
+const table=(id,h,r)=>{el(id).innerHTML='<table><thead><tr>'+h.map(c=>'<th scope="col">'+c+'</th>').join('')+'</tr></thead><tbody>'+r.map(a=>'<tr>'+a.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table>'};
+const txt=(x,y,t,a='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+a+'">'+t+'</text>',line=(x,y,u,v,c='#cddbdc',w=1,d='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+d+'"/>';
+const name={ACC:'Accelerometer',FUSION:'Both sensors'};
+function gyro(){const g=data.gyroscope.filter(r=>r.precision===el('fmt').value);
+ const y=v=>110-v*1500;let s='';for(const k of [-.04,-.02,0,.02,.04])s+=line(60,y(k),700,y(k),k?'#d6e0e0':'#142f40')+txt(50,y(k)+4,(k>0?'+':'')+k*100,'end');
+ g.forEach((r,i)=>{const x=140+160*i;s+=line(x,y(r.ci_low),x,y(r.ci_high),'#007465',3)+'<circle cx="'+x+'" cy="'+y(r.delta)+'" r="7" fill="#007465"/>'+txt(x+14,y(r.delta)+4,pp(r.delta),'start')+txt(x,210,r.rate_hz+' Hz')});
+ el('gain').innerHTML='<svg style="max-width:760px" role="img" aria-label="Gain from the gyroscope by sampling rate" viewBox="0 0 720 225">'+s+'</svg>';
+ table('gyro',['Rate','Accelerometer','Both sensors','Gain (pp)','95% CI','People better / worse','MACs, accelerometer','MACs, both'],g.map(r=>[r.rate_hz+' Hz',pct(r.acc_f1),pct(r.fusion_f1),pp(r.delta),pp(r.ci_low)+' to '+pp(r.ci_high),r.people_better+' / '+r.people_worse,num(r.acc_macs),num(r.fusion_macs)]))}
+const t=data.gyroscope_tradeoff.find(r=>r.sensor==='FUSION'&&r.rate_hz===10),a=data.gyroscope_tradeoff.find(r=>r.sensor==='ACC'&&r.rate_hz===5);
+el('gtext').textContent='It depends on the sampling rate. The most accurate INT8 design uses both sensors at 10 Hz and scores '+pct(t.f1)+'. The accelerometer alone at 5 Hz scores '+pct(a.f1)+' with '+Math.round(100-100/t.mac_ratio)+'% fewer MACs. The difference is '+pp(t.delta_vs_acc5)+' points (95% CI '+pp(t.ci_low)+' to '+pp(t.ci_high)+').';
+const kinds={rotation:['Sensor rotation','Both sensors turn together about one device axis, clockwise or counterclockwise at random for each person. The level is the angle.',v=>v+'°'],noise:['Gaussian noise','White noise is added at 20 Hz before filtering. The level is its SD as a share of each channel’s SD.',v=>Math.round(100*v)+'%'],bias:['Constant offset','Each person’s channels shift by a fixed amount with random signs. The level is a share of each channel’s SD.',v=>Math.round(100*v)+'%'],missing:['Missing samples','Samples are dropped at random and filled by linear interpolation.',v=>Math.round(100*v)+'%'],jitter:['Sampling jitter','Each 50 ms sample is taken early or late by up to the level shown.',v=>'±'+Math.round(100*v)+'%']};
+for(const k in kinds)el('kind').add(new Option(kinds[k][0],k));
+const looks=[['ACC',5,'#b4501e',''],['ACC',20,'#b4501e','7 5'],['FUSION',5,'#00786b',''],['FUSION',20,'#00786b','7 5']];
+el('key').innerHTML=looks.map(l=>'<span><i style="border-color:'+l[2]+';border-top-style:'+(l[3]?'dashed':'solid')+'"></i>'+name[l[0]]+', '+l[1]+' Hz</span>').join('');
+function rob(){const k=el('kind').value,p=el('rfmt').value,ax=k==='rotation'?el('axis').value:'all',f=kinds[k][2];el('axl').hidden=k!=='rotation';el('rdef').textContent=kinds[k][1];
+ const y=v=>20+(0.9-v)*330;let s='',lv=[];for(let v=2;v<=9;v++)s+=line(50,y(v/10),700,y(v/10))+txt(42,y(v/10)+4,v*10+'%','end');
+ const rows=[];looks.forEach((l,j)=>{const r=data.robustness.filter(q=>q.kind===k&&q.axis===ax&&q.precision===p&&q.sensor===l[0]&&q.rate_hz===l[1]).sort((m,n)=>m.level-n.level);lv=r.map(q=>q.level);
+  const pts=[[r[0].clean_f1],...r.map(q=>[q.f1,q.ci_low,q.ci_high])].map((q,i)=>[90+140*i+(j-1.5)*7,...q]);
+  s+='<polyline fill="none" stroke="'+l[2]+'" stroke-width="2.5" stroke-dasharray="'+l[3]+'" points="'+pts.map(q=>q[0]+','+y(q[1])).join(' ')+'"/>';
+  pts.forEach(q=>{if(q[2])s+=line(q[0],y(q[2]),q[0],y(q[3]),l[2],1.5);s+='<circle cx="'+q[0]+'" cy="'+y(q[1])+'" r="4.5" stroke-width="2" stroke="'+l[2]+'" fill="'+(l[3]?'white':l[2])+'"><title>'+pct(q[1])+'</title></circle>'});
+  rows.push([name[l[0]]+', '+l[1]+' Hz',pct(r[0].clean_f1),...r.map(q=>pct(q.f1)+' ('+pp(q.change)+')')])});
+ ['None',...lv.map(f)].forEach((v,i)=>s+=txt(90+140*i,275,v));
+ el('rob').innerHTML='<svg style="max-width:900px" role="img" aria-label="Macro F1 by disturbance level" viewBox="0 0 720 285">'+s+'</svg>';
+ table('rtab',['Design','Undisturbed',...lv.map(f)],rows)}
+table('win',['Sensor','Window','Windows tested','Macro F1','95% CI','Change (pp)','95% CI','MACs per window','MACs per second'],data.windows.filter(r=>r.precision==='INT8').map(r=>[name[r.sensor],r.window_s+' s',num(r.windows),pct(r.f1),pct(r.ci_low)+' – '+pct(r.ci_high),...(r.window_s===5?['—','—']:[pp(r.change),pp(r.change_low)+' to '+pp(r.change_high)]),num(r.macs),num(Math.round(r.macs_per_second))]));
+el('fmt').onchange=gyro;for(const i of ['kind','axis','rfmt'])el(i).onchange=rob;gyro();rob();
+</script></body></html>

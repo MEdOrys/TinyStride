@@ -23,7 +23,7 @@ th{color:#40616a}svg{display:block;width:100%;height:auto;margin-top:12px}svg te
 @media(max-width:720px){.grid,#stats{grid-template-columns:1fr;gap:12px}#stats div{padding:10px 15px}#stats strong{font-size:28px}section{margin-top:20px}}
 </style></head>
 <body>
-<header><b>TinyStride</b><nav><a href="https://medorys.github.io/TinyStride/">Single split</a><a href="https://github.com/MEdOrys/TinyStride/tree/main/validation">Methods</a><a href="https://github.com/MEdOrys/TinyStride/tree/main/results/validation">CSV tables</a></nav></header>
+<header><b>TinyStride</b><nav><a href="https://medorys.github.io/TinyStride/">Single split</a><a href="https://medorys.github.io/TinyStride/extensions.html">Gyroscope and robustness</a><a href="https://github.com/MEdOrys/TinyStride/tree/main/validation">Methods</a><a href="https://github.com/MEdOrys/TinyStride/tree/main/results/validation">CSV tables</a></nav></header>
 <main>
 <div class="tag">WISDM wrist study &nbsp; / &nbsp; Five-fold cross-validation</div>
 <h1>How well does the model generalize to new wearers?</h1>

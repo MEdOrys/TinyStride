@@ -27,6 +27,24 @@
 
 Gaps are validation minus test. These results reuse the original cohort and do not test new devices or energy use.
 
+## Gyroscope necessity and sensor robustness
+
+**[Explore both studies ↗](https://medorys.github.io/TinyStride/extensions.html)** · [Methods and full results](extensions/README.md) · [Data tables](results/extensions/)
+
+**Is a gyroscope necessary?** At 5 Hz we found no benefit. At 10 Hz it raised macro F1 by 2.17 points (95% CI 0.22 to 3.96), mainly on stairs. The accelerometer alone at 5 Hz scored 82.48%, close to the best INT8 design at 83.12%, with 60% fewer MACs.
+
+![Gain from the gyroscope by sampling rate, by activity, and accuracy against computation](docs/gyroscope.png)
+
+**What disturbs the models?** We simulated wear and sensor faults on held-out recordings.
+
+- **Watch orientation matters.** A 30° rotation cost 5.2 to 8.7 points and a 90° rotation 25 to 30.
+- **The 5 Hz models tolerated noise better than the 20 Hz models.** Their low-pass filter probably explains much of this.
+- **INT8 was nearly as stable as FP32.** The largest extra loss was 1.13 points.
+
+![Macro F1 under rotation, noise, offset, missing samples, timing error and window length](docs/robustness.png)
+
+These disturbances are simulated. We have not measured power or tested new devices.
+
 ## Original single-split study
 
 **How much computation can a wrist classifier save while preserving recognition performance?** On five WISDM activities, a 5 Hz model using both sensors and INT8 weights required **75.3% fewer multiply–accumulates** per window than the 20 Hz FP32 reference. Its test macro F1 was **0.808**, compared with **0.802** for the reference.
