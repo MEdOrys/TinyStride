@@ -64,7 +64,7 @@
   <img src="docs/assets/overview.png" alt="Test macro F1 at four sampling rates for three sensor inputs, with MAC counts and file sizes for the reference and selected designs">
 </picture>
 
-**Figure 1 | Lower sampling cuts computation and integer weights cut file size.** **a**, Test macro F1 of FP32 models in the original split, averaged over three seeds. Bars show 95% intervals over eight test participants. **b**, Cost of the 20 Hz FP32 reference and the selected 5 Hz INT8 design.
+**Figure 1 | Lower sampling cuts computation and integer weights cut file size.** **a**, Test macro F1 of FP32 models in the original split, averaged over three seeds. Shaded bars show 95% intervals over eight test participants. **b**, Cost of the selected 5 Hz INT8 design (teal) within that of the 20 Hz FP32 reference (grey).
 
 In the original split the selected design scored 0.808 on eight unseen people and the reference 0.802. The paired 95% interval of the difference was −0.0148 to +0.0306, so the data establish neither superiority nor equivalence. Performance fell at 2 Hz on the wrist and in a separate phone dataset. [Read study 1 →](docs/STUDY1.md) · [Design explorer](https://medorys.github.io/TinyStride/explorer.html)
 
@@ -72,7 +72,7 @@ In the original split the selected design scored 0.808 on eight unseen people an
 
 ![Validation and test scores by fold, participant scores, sampling-rate curves and activity scores](docs/assets/validation.png)
 
-**Figure 2 | The validation–test gap changes sign across groups of people.** **a**, Validation and test macro F1 by fold for the 5 Hz INT8 design. The original split is shown separately. **b**, Scores of the 51 held-out participants. **c**, Pooled macro F1 of INT8 models. **d**, Pooled F1 by activity. Error bars show 95% participant bootstrap intervals.
+**Figure 2 | The validation–test gap changes sign across groups of people.** **a**, Validation and test macro F1 by fold for the 5 Hz INT8 design. The original split is shown separately. **b**, Scores of the 51 held-out participants, one dot each, in bins of five points. **c**, Pooled macro F1 of INT8 models. **d**, Pooled F1 by activity. Shaded bars in **c** show 95% participant bootstrap intervals.
 
 | Both sensors | Pooled macro F1 (95% CI) | Test F1, mean ± SD of folds | Mean gap | Participant median (IQR) |
 |:--|--:|--:|--:|--:|
@@ -85,15 +85,15 @@ The paired difference was +0.16 points (95% CI −1.04 to +1.20). The 11.96-poin
 
 ![Gain from the gyroscope by sampling rate, by activity, and accuracy against computation](docs/assets/gyroscope.png)
 
-**Figure 3 | A gyroscope helped at 10 Hz and not at 5 Hz.** INT8 models. **a**, Macro F1 with both sensors minus accelerometer only. **b**, The same gain by activity. **c**, Macro F1 against computation. Error bars show 95% participant bootstrap intervals. Points in **a** and **b** are filled where the interval excludes zero.
+**Figure 3 | A gyroscope helped at 10 Hz and not at 5 Hz.** INT8 models. **a**, Macro F1 with both sensors minus accelerometer only. **b**, The same gain by activity. **c**, Macro F1 against computation. Shaded bars show 95% participant bootstrap intervals. Points in **a** and **b** are filled where the interval excludes zero.
 
 The accelerometer alone at 5 Hz scored 82.48%. The best INT8 design, both sensors at 10 Hz, scored 83.12% with 2.5 times the MACs. The difference was +0.64 points (95% CI −0.88 to +2.22). [Read study 3 →](extensions/README.md#is-a-gyroscope-necessary) · [Interactive results](https://medorys.github.io/TinyStride/extensions.html)
 
 ### 4 · Robustness to wear and sensor faults
 
-![Macro F1 under rotation, noise, offset, missing samples, timing error and window length](docs/assets/robustness.png)
+![Macro F1 under rotation, noise and other window lengths, with a table of losses for all five disturbances](docs/assets/robustness.png)
 
-**Figure 4 | Rotation hurt every design, and 5 Hz models tolerated noise better.** **a–e**, Macro F1 of INT8 models under simulated disturbances, without retraining. **f**, Networks retrained at 5 Hz for each window length. Error bars show 95% participant bootstrap intervals.
+**Figure 4 | Rotation hurt every design, and 5 Hz models tolerated noise better.** INT8 models. **a**, **b**, Macro F1 under simulated rotation and noise, without retraining. **c**, Networks retrained at 5 Hz for each window length. Shaded bars show 95% participant bootstrap intervals. **d**, Change from the undisturbed score at every level, in percentage points. Bold values have a 95% interval that excludes zero.
 
 The low-pass filter of the 5 Hz pipeline probably explains much of its tolerance to noise. Losing 20% of samples at random cost at most 0.51 points. [Read study 4 →](extensions/README.md#how-robust-are-the-models) · [Interactive results](https://medorys.github.io/TinyStride/extensions.html)
 
