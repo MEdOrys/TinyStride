@@ -10,7 +10,7 @@ All 180 networks and 540 test evaluations are complete. Each of the 51 participa
 
 ![Validation and test scores by fold, participant scores, sampling-rate curves and activity scores](../docs/assets/validation.png)
 
-**Figure 1 | The validation–test gap changes sign across participant groups.** **a**, Validation and test macro F1 of the 5 Hz INT8 dual-sensor design in each fold, with the signed gap in percentage points. The original single split is a separate experiment. **b**, Macro F1 of the 51 held-out participants for the same design. **c**, Pooled out-of-fold macro F1 of the INT8 exports. Error bars show 95% participant bootstrap intervals (2,000 resamples). **d**, Pooled F1 by activity for the reference and the 5 Hz INT8 design.
+**Figure 1 | The validation–test gap changes sign across participant groups.** **a**, Validation and test macro F1 of the 5 Hz INT8 dual-sensor design in each fold, with the signed gap in percentage points. The original single split is a separate experiment. **b**, Macro F1 of the 51 held-out participants for the same design, one dot each, stacked in bins of five points. **c**, Pooled out-of-fold macro F1 of the INT8 exports. Shaded bars show 95% participant bootstrap intervals (2,000 resamples). **d**, Pooled F1 by activity for the reference and the 5 Hz INT8 design.
 
 ### Design chosen in each fold
 
