@@ -64,7 +64,7 @@
   <img src="docs/assets/overview.png" alt="Test macro F1 at four sampling rates for three sensor inputs, with MAC counts and file sizes for the reference and selected designs">
 </picture>
 
-**Figure 1 | Lower sampling cuts computation and integer weights cut file size.** **a**, Test macro F1 of FP32 models in the original split, averaged over three seeds. **b**, Cost of the 20 Hz FP32 reference and the selected 5 Hz INT8 design.
+**Figure 1 | Lower sampling cuts computation and integer weights cut file size.** **a**, Test macro F1 of FP32 models in the original split, averaged over three seeds. Bars show 95% intervals over eight test participants. **b**, Cost of the 20 Hz FP32 reference and the selected 5 Hz INT8 design.
 
 In the original split the selected design scored 0.808 on eight unseen people and the reference 0.802. The paired 95% interval of the difference was −0.0148 to +0.0306, so the data establish neither superiority nor equivalence. Performance fell at 2 Hz on the wrist and in a separate phone dataset. [Read study 1 →](docs/STUDY1.md) · [Design explorer](https://medorys.github.io/TinyStride/explorer.html)
 
@@ -85,7 +85,7 @@ The paired difference was +0.16 points (95% CI −1.04 to +1.20). The 11.96-poin
 
 ![Gain from the gyroscope by sampling rate, by activity, and accuracy against computation](docs/assets/gyroscope.png)
 
-**Figure 3 | A gyroscope helped at 10 Hz and not at 5 Hz.** INT8 models. **a**, Macro F1 with both sensors minus accelerometer only. **b**, The same gain by activity. **c**, Macro F1 against computation. Error bars show 95% participant bootstrap intervals.
+**Figure 3 | A gyroscope helped at 10 Hz and not at 5 Hz.** INT8 models. **a**, Macro F1 with both sensors minus accelerometer only. **b**, The same gain by activity. **c**, Macro F1 against computation. Error bars show 95% participant bootstrap intervals. Points in **a** and **b** are filled where the interval excludes zero.
 
 The accelerometer alone at 5 Hz scored 82.48%. The best INT8 design, both sensors at 10 Hz, scored 83.12% with 2.5 times the MACs. The difference was +0.64 points (95% CI −0.88 to +2.22). [Read study 3 →](extensions/README.md#is-a-gyroscope-necessary) · [Interactive results](https://medorys.github.io/TinyStride/extensions.html)
 
@@ -137,7 +137,7 @@ TinyStride
 ├── scripts/       study 1 pipeline, model replay, inference, web pages, report
 ├── validation/    study 2: protocol, training, statistics
 ├── extensions/    studies 3 and 4: protocol, disturbances, statistics
-├── figures/       shared figure style, study 1 figures, banner
+├── figures/       shared figure style and panels, study 1 figures, banner
 ├── poster/        A1 poster and its source
 ├── report/        technical report
 ├── docs/          interactive pages, guides, images
