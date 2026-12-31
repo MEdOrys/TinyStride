@@ -1,23 +1,28 @@
-"""One visual language for every figure: small sans type, thin rules, no boxes, bold lower-case letters."""
+"""One visual language for every figure: small sans type, thin rules, no boxes, bold lower-case letters.
+
+Teal, orange and indigo always name a sensor input. Activities have their own colours.
+Validation is an open mark and test a filled one. A gain is filled when its 95% interval excludes zero.
+"""
 
 import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import numpy as np
 
 INK, TEAL, ORANGE, INDIGO, GREY = "#1b2a33", "#00786b", "#b4501e", "#4a5a8c", "#8a979e"
-OCHRE, RULE = "#b08a2e", "#e3e9eb"
+RULE, PALE = "#e3e9eb", "#eef3f4"
 SENSOR = {
     "FUSION": ("Both sensors", TEAL, "o"),
     "ACC": ("Accelerometer", ORANGE, "s"),
     "GYRO": ("Gyroscope", INDIGO, "^"),
 }
 ACTIVITY = {
-    "Walking": (TEAL, "o"),
-    "Jogging": (ORANGE, "s"),
-    "Stairs": (INDIGO, "^"),
-    "Sitting": (OCHRE, "D"),
-    "Standing": ("#6c757b", "v"),
+    "Walking": ("#2f82b7", "o"),
+    "Jogging": ("#a2316b", "s"),
+    "Stairs": (INK, "^"),
+    "Sitting": ("#a87a12", "D"),
+    "Standing": ("#6f8420", "v"),
 }
 STYLE = {
     "font.family": "sans-serif",
@@ -55,6 +60,11 @@ STYLE = {
 ABOVE = dict(loc="lower left", bbox_to_anchor=(-0.02, 1.0), borderaxespad=0.2)
 
 
+def scale():
+    """Size of the current figure type relative to a journal figure. Posters pass a larger font size."""
+    return plt.rcParams["font.size"] / STYLE["font.size"]
+
+
 def letter(ax, text, dx=-0.16, dy=1.1):
     ax.text(dx, dy, text, fontsize=plt.rcParams["font.size"] + 1.5, weight="bold", transform=ax.transAxes)
 
@@ -63,16 +73,20 @@ def ygrid(ax):
     ax.grid(axis="y", color=RULE, lw=0.5)
 
 
-def heat(ax, m, rows, cols, fmt="{:.0f}", cmap=None, vmin=0, vmax=100, size=None, cut=0.42):
-    """A labelled matrix. Text switches to white on dark cells."""
+def heat(ax, m, rows, cols, fmt="{:.0f}", cmap=None, vmin=0, vmax=100, size=None):
+    """A labelled matrix. Each number takes whichever of ink and white reads better on its cell."""
     cmap = cmap or matplotlib.colors.LinearSegmentedColormap.from_list("teal", ["#f4f8f7", "#8cc4ba", TEAL, "#073f3c"])
     im = ax.imshow(m, cmap=cmap, vmin=vmin, vmax=vmax, aspect="auto")
     for i in range(len(m)):
         for j in range(len(m[0])):
-            dark = im.norm(m[i][j]) > cut
+            r, g, b = (v / 12.92 if v <= 0.04 else ((v + 0.055) / 1.055) ** 2.4 for v in cmap(im.norm(m[i][j]))[:3])
+            dark = 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.2
             ax.text(j, i, fmt.format(m[i][j]), ha="center", va="center", color="white" if dark else INK,
                     fontsize=size or plt.rcParams["xtick.labelsize"])
     ax.set(xticks=range(len(cols)), xticklabels=cols, yticks=range(len(rows)), yticklabels=rows)
+    ax.set_xticks(np.arange(1, len(cols)) - 0.5, minor=True)
+    ax.set_yticks(np.arange(1, len(rows)) - 0.5, minor=True)
+    ax.grid(which="minor", color="white", lw=0.8 * scale())
     ax.spines[:].set_visible(False)
-    ax.tick_params(length=0)
+    ax.tick_params(which="both", length=0)
     return im

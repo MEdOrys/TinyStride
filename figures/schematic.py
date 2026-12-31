@@ -2,7 +2,7 @@
 
 import numpy as np
 from matplotlib.patches import FancyArrowPatch, Rectangle
-from .style import GREY, INDIGO, INK, ORANGE, RULE, TEAL
+from .style import GREY, INDIGO, INK, ORANGE, TEAL
 
 
 def wave(t, k=0):
@@ -65,11 +65,10 @@ def strip(ax, base=7.5, folds=False):
                 ax.add_patch(Rectangle((86 + 2.75 * j, y - 1.1), 2.45, 2.2, color=c, lw=0))
         ax.text(86, 0.2, "Teal: test people", fontsize=small, color=TEAL)
     else:
-        x = 81
-        for n, name, c in ((35, "Train", "#dbe3e4"), (8, "Validation", ORANGE), (8, "Test", TEAL)):
-            w = n * 0.36
-            ax.add_patch(Rectangle((x, 11.4), w - 0.25, 3.4, color=c, lw=0))
-            x += w
-        ax.text(81, 8.4, "35 train", fontsize=small, color="#4a6170")
-        ax.text(81, 5.4, "8 validation", fontsize=small, color=ORANGE)
-        ax.text(81, 2.4, "8 test", fontsize=small, color=TEAL)
+        # one mark per participant
+        look = {"train": dict(fc="#d3dde0", ec="#d3dde0"), "validation": dict(fc="white", ec=INK), "test": dict(fc=TEAL, ec=TEAL)}
+        for i, kind in enumerate(["train"] * 35 + ["validation"] * 8 + ["test"] * 8):
+            ax.add_patch(Rectangle((81.1 + 1.38 * (i % 13), 18.4 - 2.6 * (i // 13)), 0.98, 1.9, lw=0.7 * line, **look[kind]))
+        for i, (n, kind) in enumerate(((35, "train"), (8, "validation"), (8, "test"))):
+            ax.add_patch(Rectangle((81.1, 6.6 - 3 * i), 0.98, 1.9, lw=0.7 * line, **look[kind]))
+            ax.text(83, 6.9 - 3 * i, f"{n} {kind}", fontsize=small, color="#4a6170")
