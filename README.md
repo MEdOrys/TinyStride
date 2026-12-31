@@ -84,7 +84,7 @@ Nine designs met all three limits. A model had to fit within **32 KiB** and **10
 
 ## Study 2 · Five-fold participant validation
 
-**How does the result hold up for new wearers?** We repeated the wrist study with five-fold cross-validation grouped by participant, so each of the 51 participants was tested once. This gave 180 trained networks and 540 test evaluations. It is separate from the original single split below.
+**How does the result hold up for new wearers?** We repeated the wrist study with five-fold cross-validation grouped by participant, so each of the 51 participants was tested once. This gave 180 trained networks and 540 test evaluations. It is separate from the original single split above.
 
 **[Explore the five-fold results ↗](https://medorys.github.io/TinyStride/validation.html)** · [Methods and full results](validation/README.md) · [Data tables](results/validation/)
 
