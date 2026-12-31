@@ -2,7 +2,9 @@
 
 ### Sampling rate and quantization for wrist activity recognition
 
-[Research poster](poster/TinyStride_Yilin_Wang.pdf) · [Technical report](report/TinyStride_Technical_Report.pdf) · [Interactive explorer](TinyStride.html) · [Results](results/summary.csv) · [Reproduction guide](docs/REPRODUCE.md)
+**[Launch the interactive demo ↗](https://medorys.github.io/TinyStride/)** · Adjust the compute budget, compare 36 designs and export your results directly in the browser.
+
+[Research poster](poster/TinyStride_Yilin_Wang.pdf) · [Technical report](report/TinyStride_Technical_Report.pdf) · [Results](results/summary.csv) · [Reproduction guide](docs/REPRODUCE.md)
 
 **How much computation can a wrist classifier save while preserving recognition performance?** On five WISDM activities, a 5 Hz model using both sensors and INT8 weights required **75.3% fewer multiply–accumulates** per window than the 20 Hz FP32 reference. Its test macro F1 was **0.808**, compared with **0.802** for the reference.
 
@@ -52,7 +54,7 @@ Nine designs met all three limits. A model had to fit within **32 KiB** and **10
 
 | Goal | Starting point |
 |:--|:--|
-| Adjust the budget and compare all designs | Download [TinyStride.html](TinyStride.html) with GitHub’s download button and open it locally. No server or installation is needed. |
+| Adjust the budget and compare all designs | [Open the live explorer](https://medorys.github.io/TinyStride/) or download [TinyStride.html](TinyStride.html) for offline use. |
 | Run the selected model | [Seed 42 model](models/int8/FUSION_5_s42.tflite) · [Input contract](examples/demo.json) · [Inference guide](docs/REPRODUCE.md#run-the-demonstration) |
 | Verify the published numbers | [Validation and test replay](docs/REPRODUCE.md#replay-all-138-models) · [Checksums](results/sha256.json) |
 | Inspect the methods | [Study protocol](configs/experiments.yaml) · [Analysis notebooks](notebooks/) · [Figure gallery](docs/FIGURES.md) |
