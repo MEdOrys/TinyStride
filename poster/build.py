@@ -21,7 +21,7 @@ from .panels import FIXED, R, WIDTH, draw
 
 HERE = Path(__file__).resolve().parent
 W, H, M = 23.39, 33.11, 1.0
-NAVY, INK, SOFT, TEAL, LIT, PALE, RULE = "0F2C38", "1B2A33", "4A6170", "00786B", "83D8C5", "EEF4F2", "CBD6D6"
+NAVY, INK, SOFT, TEAL, LIT, PALE, RULE = "0F2A38", "142F40", "4A6170", "00786B", "83D8C5", "F1F5F6", "142F40"
 SANS, SERIF = "Arial", "Georgia"
 
 
@@ -108,7 +108,7 @@ def build():
         z.text(M, 0.55, 9, 0.5, "WEARABLE SENSING  ·  TINYML", 20, LIT, name="Field")
         z.text(M, 0.95, 14.2, 2.5, ["How little data does a", "wrist classifier need?"], 70, "FFFFFF", SERIF, name="Title", line=0.98)
         z.text(M, 3.4, 14, 0.8, [[("Yilin Wang", True, "FFFFFF"), ("     Sampling rate, sensors and precision for activity recognition on 51 people", False, "C3D3D7")]], 23, name="Presenter")
-        z.picture(img["motif"][0], 15.2, 0.5, 7.19, "Schematic motion trace sampled at 20, 10, 5 and 2 Hz.")
+        z.picture(img["motif"][0], 13.6, 0.55, 8.79, "Schematic motion trace sampled at 20, 10, 5 and 2 Hz.")
 
         # headline numbers
         y = 4.6
@@ -121,8 +121,9 @@ def build():
         w = (WIDTH - 3 * 0.4) / 4
         for i, (big, small) in enumerate(stats):
             x = M + i * (w + 0.4)
-            z.text(x, y, w, 0.85, big, 48, TEAL, SERIF, name="Key number")
-            z.text(x, y + 0.88, w, 0.95, small, 19, SOFT, name="Key number note", line=1.0)
+            z.box(x, y, w, 0.03, RULE, "Key number rule")
+            z.text(x, y + 0.12, w, 0.85, big, 48, TEAL, SERIF, name="Key number")
+            z.text(x, y + 0.98, w, 0.8, small, 19, SOFT, name="Key number note", line=1.0)
 
         # design strip
         z.box(0, 6.45, W, 3.5, PALE, "Design background")
@@ -142,7 +143,7 @@ def build():
                 f"f, Main errors at 5 Hz INT8: {k['cm'].loc['Walking', 'Stairs']:.0%} of walking was called stairs and {k['cm'].loc['Sitting', 'Standing']:.0%} of sitting was called standing.",
             ]),
             ("gyroscope", "A gyroscope helped at 10 Hz, not at 5 Hz", thirds, 6.45, [
-                f"g, Both sensors minus accelerometer only. At 10 Hz the gain was {pp(k['g'].delta[10])} pp (95% CI {pp(k['g'].ci_low[10])} to {pp(k['g'].ci_high[10])}).",
+                f"g, Both sensors minus accelerometer only. At 10 Hz the gain was {pp(k['g'].delta[10])} pp (95% CI {pp(k['g'].ci_low[10])} to {pp(k['g'].ci_high[10])}). Filled points have intervals that exclude zero.",
                 f"h, The gain at 10 Hz came mainly from stairs: {pp(k['act'].loc[(10, 'Stairs')].delta, 1)} pp (95% CI {pp(k['act'].loc[(10, 'Stairs')].ci_low, 1)} to {pp(k['act'].loc[(10, 'Stairs')].ci_high, 1)}).",
                 f"i, The accelerometer at 5 Hz scored {k['cheap'].f1:.1%} with {1 - 1 / k['best'].mac_ratio:.0%} fewer MACs than the best design ({k['best'].f1:.1%}).",
             ]),
@@ -157,7 +158,9 @@ def build():
         for n, (key, title, xs, cw, caps) in enumerate(rows, 1):
             z.text(M, y, WIDTH, 0.55, [[(f"{n}   ", True, TEAL), (title, True, None)]], 31, font=SERIF, name=f"Finding {n}")
             h = img[key][1][1]
-            z.picture(img[key][0], M, y + 0.62, WIDTH, f"Finding {n}. {title}.")
+            up = 0.45 if key == "robustness" else 0  # its legend sits beside the title
+            z.picture(img[key][0], M, y + 0.62 - up, WIDTH, f"Finding {n}. {title}.")
+            h -= up
             for x, cap in zip(xs, caps):
                 z.text(x, y + 0.63 + h, cw, 0.95, [[(cap[0], True, None), (cap[1:], False, SOFT)]], 18, name=f"Caption {cap[0]}", line=1.0)
             y += 0.66 + h + 1.07
