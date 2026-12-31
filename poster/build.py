@@ -21,7 +21,7 @@ from .panels import FIXED, R, WIDTH, draw
 
 HERE = Path(__file__).resolve().parent
 W, H, M = 23.39, 33.11, 1.0
-NAVY, INK, SOFT, TEAL, LIT, PALE, RULE = "0F2A38", "142F40", "4A6170", "00786B", "83D8C5", "F1F5F6", "142F40"
+NAVY, INK, SOFT, BLUE, LIT, PALE, RULE = "1B2947", "1F2A44", "56637D", "3C5488", "8FD6E6", "F1F4F9", "1F2A44"
 SANS, SERIF = "Arial", "Georgia"
 
 
@@ -107,7 +107,7 @@ def build():
         z.box(0, 0, W, 4.3, NAVY, "Header")
         z.text(M, 0.55, 9, 0.5, "WEARABLE SENSING  ·  TINYML", 20, LIT, name="Field")
         z.text(M, 0.95, 14.2, 2.5, ["How little data does a", "wrist classifier need?"], 70, "FFFFFF", SERIF, name="Title", line=0.98)
-        z.text(M, 3.4, 14, 0.8, [[("Yilin Wang", True, "FFFFFF"), ("     Sampling rate, sensors and precision for activity recognition on 51 people", False, "C3D3D7")]], 23, name="Presenter")
+        z.text(M, 3.4, 14, 0.8, [[("Yilin Wang", True, "FFFFFF"), ("     Sampling rate, sensors and precision for activity recognition on 51 people", False, "C6D0E3")]], 23, name="Presenter")
         z.picture(img["motif"][0], 13.6, 0.55, 8.79, "Schematic motion trace sampled at 20, 10, 5 and 2 Hz.")
 
         # headline numbers
@@ -122,7 +122,7 @@ def build():
         for i, (big, small) in enumerate(stats):
             x = M + i * (w + 0.4)
             z.box(x, y, w, 0.03, RULE, "Key number rule")
-            z.text(x, y + 0.12, w, 0.85, big, 48, TEAL, SERIF, name="Key number")
+            z.text(x, y + 0.12, w, 0.85, big, 48, BLUE, SERIF, name="Key number")
             z.text(x, y + 0.98, w, 0.8, small, 19, SOFT, name="Key number note", line=1.0)
 
         # design strip
@@ -156,7 +156,7 @@ def build():
         ]
         y = 10.2
         for n, (key, title, xs, cw, caps) in enumerate(rows, 1):
-            z.text(M, y, WIDTH, 0.55, [[(f"{n}   ", True, TEAL), (title, True, None)]], 31, font=SERIF, name=f"Finding {n}")
+            z.text(M, y, WIDTH, 0.55, [[(f"{n}   ", True, BLUE), (title, True, None)]], 31, font=SERIF, name=f"Finding {n}")
             h = img[key][1][1]
             up = 0.45 if key == "robustness" else 0  # its legend sits beside the title
             z.picture(img[key][0], M, y + 0.62 - up, WIDTH, f"Finding {n}. {title}.")
@@ -168,7 +168,7 @@ def build():
         # foot
         z.box(0, 30.75, W, H - 30.75, NAVY, "Footer")
         y = 31.05
-        white, pale = "FFFFFF", "C3D3D7"
+        white, pale = "FFFFFF", "C6D0E3"
         cols = [
             (M, 6.6, "Conclusions", "An accelerometer at 5 Hz with INT8 weights is a good starting point for these five activities. INT8 was nearly as stable as FP32. Add a gyroscope at 10 Hz when stairs matter. Test on many people and several watch angles."),
             (M + 7.2, 6.3, "Limits", "One cohort of 51 people. Lower rates and disturbances were simulated. No equivalence margin was set. Intervals are not adjusted for multiple comparisons. Device energy was not measured."),

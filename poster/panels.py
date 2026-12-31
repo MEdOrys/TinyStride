@@ -87,10 +87,10 @@ def motif():
     ax.axis("off")
     t = np.linspace(0, 4, 500)
     for i, rate in enumerate((20, 10, 5, 2)):
-        ax.plot(t, 0.8 * wave(t) - 2.1 * i, color="#3d5f6d", lw=2.4)
+        ax.plot(t, 0.8 * wave(t) - 2.1 * i, color="#4b5f8c", lw=2.4)
         s = np.arange(0, 4 + 1e-9, 1 / rate)
-        ax.scatter(s, 0.8 * wave(s) - 2.1 * i, s=38 if rate == 20 else 80, color="#83d8c5", lw=0, zorder=3)
-        ax.text(-0.12, -2.1 * i, f"{rate} Hz", color="#a9c0c8", fontsize=19, ha="right", va="center")
+        ax.scatter(s, 0.8 * wave(s) - 2.1 * i, s=38 if rate == 20 else 80, color="#8fd6e6", lw=0, zorder=3)
+        ax.text(-0.12, -2.1 * i, f"{rate} Hz", color="#b6c2da", fontsize=19, ha="right", va="center")
     ax.set(xlim=(-0.62, 4.05), ylim=(-7.3, 1.1))
     return fig
 
