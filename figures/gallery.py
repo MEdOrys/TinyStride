@@ -15,10 +15,10 @@ from scipy.signal import welch
 from src import preprocessing as pp
 from .panels import interval, key, name_ends, phone, point, rate_axis, rates as rate_panel, sure
 from .schematic import strip
-from .style import ABOVE, ACTIVITY, GREY, INK, PALE, RULE, SENSOR, STYLE, TEAL, heat, letter, plt, xgrid, ygrid
+from .style import ABOVE, ACTIVITY, GREY, INK, PALE, RULE, SENSOR, STYLE, NAVY, heat, legible, letter, plt, xgrid, ygrid
 
 ROOT = Path(__file__).resolve().parents[1]
-AXES = {"acc": ("#5e240a", "#b4501e", "#de9668"), "gyro": ("#232e57", "#4a5a8c", "#8f9dcb")}
+AXES = {"acc": ("#8e1f12", "#e64b35", "#f4ab9c"), "gyro": ("#124f63", "#2f9ebe", "#97d3e3")}
 
 
 def save(fig, out, name):
@@ -82,8 +82,8 @@ def spectrum(segments, names, train, out):
         ax.semilogy(f[1:], np.mean([np.mean(v, 0) for v in per.values()], 0)[1:], color=color, marker=mark, markevery=(4 * i, 24), ms=3.8, mec="white", mew=0.4, label=n)
     for r in (10, 5, 2):
         ax.axvline(r / 2, color=GREY, lw=0.7, ls=(0, (3, 3)), zorder=0)
-        ax.text(r / 2, 1.015, f"{r} Hz", transform=ax.get_xaxis_transform(), ha="center", fontsize=7, color="#4a6170")
-    ax.text(10, 1.015, "Nyquist limits (dashed)", transform=ax.get_xaxis_transform(), ha="right", fontsize=7, color="#4a6170")
+        ax.text(r / 2, 1.015, f"{r} Hz", transform=ax.get_xaxis_transform(), ha="center", fontsize=7, color="#56637d")
+    ax.text(10, 1.015, "Nyquist limits (dashed)", transform=ax.get_xaxis_transform(), ha="right", fontsize=7, color="#56637d")
     ax.set(xlabel="Frequency (Hz)", ylabel="Power density ((m/s²)²/Hz)", xlim=(0, 10))
     ax.xaxis.set_major_locator(plt.MultipleLocator(2))
     ax.legend(loc="lower left", bbox_to_anchor=(-0.03, 1.07), ncols=3)
@@ -95,11 +95,11 @@ def baseline(res, out):
     cnn = m[(m.sensor == "FUSION") & (m.rate_hz == m.rate_hz.max()) & (m.precision == "FP32")].assign(model="1D CNN")
     d = pd.concat([b, cnn])
     order = {"Logistic Regression": "Logistic regression", "Random Forest": "Random forest", "MLP": "MLP", "1D CNN": "1D CNN"}
-    fig, axs = plt.subplots(1, 2, figsize=(7.0, 1.95), sharey=True)
-    fig.subplots_adjust(left=0.155, right=0.97, bottom=0.21, top=0.9, wspace=0.12)
+    fig, axs = plt.subplots(1, 2, figsize=(7.0, 2.1), sharey=True)
+    fig.subplots_adjust(left=0.155, right=0.97, bottom=0.2, top=0.87, wspace=0.12)
     for i, n in enumerate(order):
         g = d[d.model == n]
-        c = TEAL if n == "1D CNN" else GREY
+        c = NAVY if n == "1D CNN" else GREY
         axs[0].scatter(100 * g.test_macro_f1, i + np.linspace(-0.13, 0.13, len(g)), s=14, color=c, lw=0)
         axs[0].plot([100 * g.test_macro_f1.mean()] * 2, [i - 0.3, i + 0.3], color=INK, lw=1.1)
         kib = g.size_bytes.mean() / 1024
@@ -113,8 +113,8 @@ def baseline(res, out):
     axs[0].margins(x=0.08)
     for ax in axs:
         xgrid(ax)
-    letter(axs[0], "a", -0.345, 1.02)
-    letter(axs[1], "b", -0.05, 1.02)
+    letter(axs[0], "a", -0.345, 1.05, "Test score")
+    letter(axs[1], "b", -0.05, 1.05, "Saved model size")
     save(fig, out, "fig4_baselines")
 
 
@@ -134,8 +134,8 @@ def rates(s, names, out):
     name_ends(axs[0], ends)
     rate_panel(axs[1], s[s.precision == "FP32"], "test_f1")
     axs[1].set_ylabel("Test macro F1 (%)")
-    for ax, l in zip(axs, "ab"):
-        letter(ax, l, -0.17, 1.05)
+    for ax, l, title in zip(axs, "ab", ("By activity, both sensors", "By sensor input, all activities")):
+        letter(ax, l, -0.17, 1.06, title)
     save(fig, out, "fig5_sampling_rate")
 
 
@@ -155,11 +155,11 @@ def quant(s, contrasts, out):
     c["order"] = [list(SENSOR).index(k[0]) * 100 + k[1] for k in c.key]
     c = c.sort_values("order")
     fig, axs = plt.subplots(1, 2, figsize=(7.0, 2.8), gridspec_kw=dict(width_ratios=[1, 1.25]))
-    fig.subplots_adjust(left=0.07, right=0.985, bottom=0.14, top=0.87, wspace=0.55)
+    fig.subplots_adjust(left=0.07, right=0.985, bottom=0.14, top=0.85, wspace=0.55)
     g = s.groupby("precision")[["size_bytes", "weight_bytes"]].mean().loc[["FP32", "FP16", "INT8"]] / 1024
     rest = g.size_bytes - g.weight_bytes
-    axs[0].bar(range(3), g.weight_bytes, 0.58, color=TEAL, label="Weights")
-    axs[0].bar(range(3), rest, 0.58, bottom=g.weight_bytes, color="#c5d0d2", label="Rest of file")
+    axs[0].bar(range(3), g.weight_bytes, 0.58, color=NAVY, label="Weights")
+    axs[0].bar(range(3), rest, 0.58, bottom=g.weight_bytes, color="#cfd7e5", label="Rest of file")
     for i, (w, t) in enumerate(zip(g.weight_bytes, g.size_bytes)):
         axs[0].text(i, w / 2, f"{w:.1f}", ha="center", va="center", color="white", fontsize=7)
         axs[0].text(i, t + 0.3, f"{t:.1f}", ha="center", fontsize=7)
@@ -173,12 +173,12 @@ def quant(s, contrasts, out):
         interval(axs[1], yi, 100 * r.ci_low, 100 * r.ci_high, col, vertical=False)
         point(axs[1], 100 * r.f1_difference, yi, col, mk, filled=sure(r))
     for k, (lab, col, _) in enumerate(SENSOR.values()):
-        axs[1].text(-0.2, y[n * k:n * (k + 1)].mean(), lab, transform=axs[1].get_yaxis_transform(), color=col, weight="bold", ha="right", va="center", fontsize=7)
+        axs[1].text(-0.2, y[n * k:n * (k + 1)].mean(), lab, transform=axs[1].get_yaxis_transform(), color=legible(col), weight="bold", ha="right", va="center", fontsize=7)
     axs[1].axvline(0, color=INK, lw=0.6, zorder=0)
     axs[1].set(yticks=y, yticklabels=[f"{k[1]} Hz" for k in c.key], xlabel="Change in macro F1, INT8 minus FP32 (pp)", ylim=(y[-1] + 0.7, -0.7))
     xgrid(axs[1])
-    letter(axs[0], "a", -0.16, 1.1)
-    letter(axs[1], "b", -0.56, 1.1)
+    letter(axs[0], "a", -0.16, 1.12, "Storage")
+    letter(axs[1], "b", -0.56, 1.12, "Effect of INT8 conversion")
     save(fig, out, "fig7_quantization")
 
 
@@ -201,8 +201,8 @@ def confusions(m, s, names, out):
 
 def pareto(s, limits, out):
     """The three formats of a design share its MACs. File size barely depends on rate, so it gets its own panel."""
-    fig, (a, b) = plt.subplots(1, 2, figsize=(7.0, 3.0), sharey=True, gridspec_kw=dict(width_ratios=[1.35, 1]))
-    fig.subplots_adjust(left=0.07, right=0.985, bottom=0.135, top=0.83, wspace=0.07)
+    fig, (a, b) = plt.subplots(1, 2, figsize=(7.0, 3.2), sharey=True, gridspec_kw=dict(width_ratios=[1.35, 1]))
+    fig.subplots_adjust(left=0.07, right=0.985, bottom=0.13, top=0.8, wspace=0.07)
     for ax, col, unit in ((a, "macs", 1e3), (b, "size_bytes", 1024)):
         for r in s.sort_values("pareto").itertuples():
             _, color, mark = SENSOR[r.sensor]
@@ -216,7 +216,7 @@ def pareto(s, limits, out):
         if sensor != "ACC":
             for r in d.itertuples():
                 last = sensor == "GYRO" and r.macs > 9e4  # clear of the MAC limit
-                a.annotate(f"{r.rate_hz} Hz", (r.macs / 1e3, 100 * r.val_f1), (6, -3) if last else (0, 8), textcoords="offset points", ha="left" if last else "center", fontsize=7, color=color)
+                a.annotate(f"{r.rate_hz} Hz", (r.macs / 1e3, 100 * r.val_f1), (6, -3) if last else (0, 8), textcoords="offset points", ha="left" if last else "center", fontsize=7, color=legible(color))
     rate_axis(a, [10, 20, 50, 100], "MACs per window (thousands)")
     top = 100
     a.set(ylabel="Validation macro F1 (%)", xlim=(9, 150), ylim=(60, top))
@@ -228,14 +228,14 @@ def pareto(s, limits, out):
         ax.axhline(floor, color=GREY, ls=(0, (3, 3)), lw=0.8, zorder=0)
     size = s.groupby("precision").size_bytes.agg(["min", "max"]).mean(axis=1) / 1024
     for p, x in size.items():
-        b.text(x, 1.02, p, transform=b.get_xaxis_transform(), ha="center", fontsize=7, color="#4a6170")
+        b.text(x, 1.02, p, transform=b.get_xaxis_transform(), ha="center", fontsize=7, color="#56637d")
     b.set(xlabel=f"Model file (KiB). The limit is {limits['max_size_kb']:g} KiB", xlim=(8, 16), xticks=range(8, 17, 2))
     H = [key(c, m, label=n) for n, c, m in SENSOR.values()]
     H += [plt.Line2D([], [], marker="o", ls="", ms=5.2, mfc="none", mec=INK, mew=1.1, label="Nondominated"), plt.Line2D([], [], marker="o", ls="", ms=9, mfc="none", mec=INK, mew=1.4, label="Selected"),
           plt.Line2D([], [], color=GREY, ls=(0, (3, 3)), lw=0.8, label="Limits")]
     fig.legend(handles=H, loc="upper left", ncols=6, columnspacing=1.3, bbox_to_anchor=(0.055, 1.0))
-    letter(a, "a", -0.1, 1.03)
-    letter(b, "b", -0.04, 1.03)
+    letter(a, "a", -0.1, 1.09, "Score against computation")
+    letter(b, "b", -0.04, 1.09, "Score against file size")
     save(fig, out, "fig9_pareto")
 
 

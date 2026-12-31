@@ -18,8 +18,8 @@ from .style import plt
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "docs/assets"
-PAPER, SOFT, MINT, LINE = "#eef5f5", "#a9c0c8", "#83d8c5", "#3d5f6d"
-DEEP = {"light": "#0f2a38", "dark": "#122e3c"}
+PAPER, SOFT, MINT, LINE = "#f3f6fb", "#b6c2da", "#8fd6e6", "#4b5f8c"
+DEEP = {"light": "#1b2947", "dark": "#22335a"}
 FACTS = (("51", "participants"), ("36", "designs"), ("5", "held-out folds"), ("4", "sampling rates"))
 FONTS = {k: TTFont(HERE / f"fonts/{v}.ttf") for k, v in dict(serif="SourceSerif4-Display", sans="SourceSans3-Regular", bold="SourceSans3-SemiBold").items()}
 

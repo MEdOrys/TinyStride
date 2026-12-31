@@ -8,11 +8,11 @@ from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.patches import Rectangle
 from matplotlib.ticker import FixedLocator, FuncFormatter, NullLocator
 
-from .style import ABOVE, GREY, INK, PALE, SENSOR, TEAL, plt, reads_white, scale, xgrid, ygrid
+from .style import ABOVE, GREY, INK, PALE, SENSOR, NAVY, legible, plt, reads_white, scale, xgrid, ygrid
 
 R = Path(__file__).resolve().parents[1] / "results"
 FIXED = "FUSION 5 Hz INT8"
-LINK = "#ccd7da"
+LINK = "#cfd7e5"
 
 
 def table(name):
@@ -72,7 +72,7 @@ def name_ends(ax, ends):
                 y[i] -= short / 2
                 y[i + 1] += short / 2
     for at, (_, text, color) in zip(y, ends):
-        ax.text(1.025, at, text, color=color, fontsize=note(), va="center", transform=ax.get_yaxis_transform())
+        ax.text(1.025, at, text, color=legible(color, ax.get_facecolor()), fontsize=note(), va="center", transform=ax.get_yaxis_transform())
 
 
 def rates(ax, d, value, low="ci_low", high="ci_high", direct=True, look=None):
@@ -102,13 +102,13 @@ def folds(ax):
     ax.axvspan(6.15, 7.65, color=PALE, lw=0, zorder=0)
     ax.vlines(x, val, test, color=LINK, lw=3.6 * dot(), zorder=1)
     point(ax, x, val, INK, filled=False)
-    point(ax, x, test, TEAL, size=5.5)
+    point(ax, x, test, NAVY, size=5.5)
     for xi, v, t in zip(x, val, test):
         ax.annotate(signed(v - t), (xi, max(v, t)), (0, 6 * u), textcoords="offset points", ha="center", fontsize=note(), color=INK, bbox=dict(fc=PALE if xi > 6 else "white", ec="none", pad=0.6 * u))
     ax.set(xlim=(0.4, 7.7), ylim=(69, 97), xticks=x, xticklabels=[*f.fold.astype(str), "Original\nsplit"], yticks=range(70, 96, 5), ylabel="Macro F1 (%)")
     ax.set_xlabel("Outer fold", x=0.36, labelpad=-7 * u)
     ygrid(ax)
-    ax.legend(handles=[key(INK, filled=False, label="Validation people"), key(TEAL, label="Test people")], ncols=2, **ABOVE)
+    ax.legend(handles=[key(INK, filled=False, label="Validation people"), key(NAVY, label="Test people")], ncols=2, **ABOVE)
 
 
 def people(ax):
@@ -122,8 +122,8 @@ def people(ax):
     ax.spines["left"].set_visible(False)
     tall = ax.get_position().height * ax.figure.get_figheight() * 72 / top
     wide = ax.get_position().width * ax.figure.get_figwidth() * 72 / 79 * 5
-    ax.scatter(x, y, s=(0.86 * min(tall, wide)) ** 2, color=TEAL, lw=0, zorder=3)
-    ax.hlines(17, 100 * q.q1, 100 * q.q3, color=TEAL, lw=3.6 * dot(), alpha=0.28)
+    ax.scatter(x, y, s=(0.86 * min(tall, wide)) ** 2, color=NAVY, lw=0, zorder=3)
+    ax.hlines(17, 100 * q.q1, 100 * q.q3, color=NAVY, lw=3.6 * dot(), alpha=0.28)
     ax.vlines(100 * q["median"], 5.5, 17, color=INK, lw=0.7 * u, ls=(0, (2, 2)), zorder=2)
     point(ax, 100 * q["median"], 17, INK, filled=False, size=5)
     ax.text(100 * q.q1 - 1.5, 17, f"Median {q['median']:.1%}\nIQR {100 * q.q1:.1f}–{q.q3:.1%}", ha="right", va="center", fontsize=note(), linespacing=1.35)
@@ -135,18 +135,18 @@ def activities(ax):
     a = a.sort_values(FIXED, ascending=False)
     y = np.arange(5)
     ax.hlines(y, a.Reference, a[FIXED], color=LINK, lw=3.6 * dot(), zorder=1)
-    point(ax, a[FIXED], y, TEAL, size=5)
+    point(ax, a[FIXED], y, NAVY, size=5)
     for mark in point(ax, a.Reference, y, INK, "D", filled=False, size=5):
         mark.set(markerfacecolor="none", zorder=5)  # the two scores can nearly coincide
     for yi, d in zip(y, a[FIXED] - a.Reference):
         ax.text(1.0, yi, signed(d), transform=ax.get_yaxis_transform(), ha="right", va="center", fontsize=note())
-    ax.text(1.0, -0.72, "Change (pp)", transform=ax.get_yaxis_transform(), ha="right", va="center", fontsize=note(), color="#4a6170")
+    ax.text(1.0, -0.72, "Change (pp)", transform=ax.get_yaxis_transform(), ha="right", va="center", fontsize=note(), color="#56637d")
     ax.set(yticks=y, yticklabels=a.index, xlim=(72, 101), ylim=(4.6, -1.05), xticks=range(75, 96, 5), xlabel="Pooled F1, both sensors (%)")
     xgrid(ax)
-    ax.legend(handles=[key(INK, "D", False, label="20 Hz FP32", size=4.5), key(TEAL, label="5 Hz INT8")], ncols=2, **ABOVE)
+    ax.legend(handles=[key(INK, "D", False, label="20 Hz FP32", size=4.5), key(NAVY, label="5 Hz INT8")], ncols=2, **ABOVE)
 
 
-def cost(ax, ink=INK, grey="#c9d4d7", color=TEAL, short=False):
+def cost(ax, ink=INK, grey="#cfd7e5", color=NAVY, short=False):
     """The selected design drawn inside the reference, for MACs and file size. short: one line below each bar."""
     s = table("summary")
     ref = s.query("sensor == 'FUSION' and precision == 'FP32' and rate_hz == 20").iloc[0]
@@ -171,7 +171,7 @@ def cost(ax, ink=INK, grey="#c9d4d7", color=TEAL, short=False):
 
 def phone(ax, u=None):
     u = 100 * table("uci_har").groupby(["precision", "rate_hz"]).test_macro_f1.agg(["mean", "min", "max"]) if u is None else u
-    looks = (("FP32", (0, (4, 2)), GREY, "D", 4.5), ("INT8", "-", TEAL, "o", 5))
+    looks = (("FP32", (0, (4, 2)), GREY, "D", 4.5), ("INT8", "-", NAVY, "o", 5))
     for k, (p, ls, color, mark, size) in enumerate(looks):
         d = u.loc[p]
         x = d.index * 1.04 ** (2 * k - 1)
@@ -194,12 +194,12 @@ def gain(ax):
     ax.axhline(0, color=INK, lw=0.6 * scale(), zorder=1)
     for i, r in enumerate(g.itertuples()):
         v = 100 * f[f.rate_hz == r.rate_hz].delta
-        point(ax, i + 0.24 + np.linspace(-0.1, 0.1, len(v)), v, "#a9b8be", size=3)
-        interval(ax, i - 0.08, 100 * r.ci_low, 100 * r.ci_high, TEAL, width=4.4)
-        point(ax, i - 0.08, 100 * r.delta, TEAL, filled=sure(r), size=6)
+        point(ax, i + 0.24 + np.linspace(-0.1, 0.1, len(v)), v, "#aeb8ca", size=3)
+        interval(ax, i - 0.08, 100 * r.ci_low, 100 * r.ci_high, NAVY, width=4.4)
+        point(ax, i - 0.08, 100 * r.delta, NAVY, filled=sure(r), size=6)
     ax.set(xticks=range(4), xticklabels=g.rate_hz, xlabel="Sampling rate (Hz)", ylabel="Gain in macro F1 (pp)", xlim=(-0.5, 3.6), ylim=(-6, 7))
     ygrid(ax)
-    ax.legend(handles=[key(TEAL, label="Pooled, 95% CI", size=6), key("#a9b8be", label="Each fold", size=3)], ncols=2, **ABOVE | dict(columnspacing=0.7))
+    ax.legend(handles=[key(NAVY, label="Pooled, 95% CI", size=6), key("#aeb8ca", label="Each fold", size=3)], ncols=2, **ABOVE | dict(columnspacing=0.7))
 
 
 def gain_by_activity(ax):
@@ -207,7 +207,7 @@ def gain_by_activity(ax):
     a = table("extensions/gyroscope_activities")
     order = a[a.rate_hz == 10].sort_values("delta", ascending=False).activity
     ax.axvline(0, color=INK, lw=0.6 * scale(), zorder=1)
-    looks = ((10, "o", TEAL, -0.17, 5.5), (5, "s", GREY, 0.17, 4.5))
+    looks = ((10, "o", NAVY, -0.17, 5.5), (5, "s", GREY, 0.17, 4.5))
     for rate, mark, color, dy, size in looks:
         for i, r in enumerate(a[a.rate_hz == rate].set_index("activity").loc[order].itertuples()):
             interval(ax, i + dy, 100 * r.ci_low, 100 * r.ci_high, color, vertical=False)
@@ -228,7 +228,7 @@ def tradeoff(ax):
         point(ax, d.macs / 1000, 100 * d.f1, color, mark, size=5.5)
         for r in d.itertuples():
             dx, dy, ha = place[sensor, r.rate_hz]
-            ax.annotate(f"{r.rate_hz} Hz", (r.macs / 1000, 100 * r.f1), (dx * u, dy * u), textcoords="offset points", fontsize=note(), color=color, ha=ha)
+            ax.annotate(f"{r.rate_hz} Hz", (r.macs / 1000, 100 * r.f1), (dx * u, dy * u), textcoords="offset points", fontsize=note(), color=legible(color), ha=ha)
     rate_axis(ax, [10, 20, 50, 100], "MACs per window (thousands)")
     ax.set(ylabel="Macro F1 (%)", xlim=(8.5, 160), ylim=(68, 86), yticks=[70, 75, 80, 85])
     ygrid(ax)
@@ -269,7 +269,7 @@ def disturb(ax, kind):
 
 def losses(ax):
     """Change from the undisturbed score, every disturbance and level. Bold when its 95% interval excludes zero."""
-    cmap = LinearSegmentedColormap.from_list("ink", [(0, "#f5f8f9"), (0.25, "#c9d6dc"), (0.52, "#93abb7"), (0.64, "#44697b"), (1, "#0b2432")])
+    cmap = LinearSegmentedColormap.from_list("loss", [(0, "#fcf8f5"), (0.25, "#f8d9c8"), (0.5, "#eda08a"), (0.55, "#df8577"), (0.6, "#b5475a"), (1, "#4a1a3f")])
     norm, size, x0, ticks = plt.Normalize(0, 45), note() - 0.4 * scale(), 0, []
     for kind, (_, unit) in DISTURB.items():
         d = disturbed(kind).set_index(["sensor", "rate_hz", "level"])
@@ -283,7 +283,7 @@ def losses(ax):
                 text = f"{abs(loss):.1f}"
                 text = text if text == "0.0" else ("\N{MINUS SIGN}" if loss > 0 else "+") + text
                 ax.text(x0 + j + 0.5, i + 0.52, text, ha="center", va="center", fontsize=size, weight="bold" if bold else "normal",
-                        color="white" if reads_white(cmap(norm(max(loss, 0)))) else INK if bold else "#55676f")
+                        color="white" if reads_white(cmap(norm(max(loss, 0)))) else INK if bold else "#5b6780")
         ax.vlines(x0 + np.arange(1, len(levels)), 0, 4, color="white", lw=0.8 * scale())
         ax.text(x0, -0.28, SHORT[kind], fontsize=note(), va="bottom")
         ticks += [(x0 + j + 0.5, f"{v * unit:g}") for j, v in enumerate(levels)]

@@ -1,6 +1,7 @@
 """One visual language for every figure: small sans type, thin rules, no boxes, bold lower-case letters.
 
-Teal, orange and indigo always name a sensor input. Activities have their own colours.
+Navy, vermilion and cyan always name a sensor input. They are based on the Nature Publishing Group
+series of the ggsci package. Cyan is deepened so that marks stay visible on white. Activities have their own colours.
 Validation is an open mark and test a filled one. A gain is filled when its 95% interval excludes zero.
 Intervals are wide translucent bars, so several can overlap and stay readable.
 """
@@ -11,19 +12,19 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-INK, TEAL, ORANGE, INDIGO, GREY = "#1b2a33", "#00786b", "#b4501e", "#4a5a8c", "#8a979e"
-RULE, PALE = "#e3e9eb", "#eef3f4"
+INK, NAVY, RED, CYAN, GREY = "#1f2a44", "#3c5488", "#e64b35", "#2f9ebe", "#8e99ae"
+RULE, PALE = "#e4e8f0", "#eef2f8"
 SENSOR = {
-    "FUSION": ("Both sensors", TEAL, "o"),
-    "ACC": ("Accelerometer", ORANGE, "s"),
-    "GYRO": ("Gyroscope", INDIGO, "^"),
+    "FUSION": ("Both sensors", NAVY, "o"),
+    "ACC": ("Accelerometer", RED, "s"),
+    "GYRO": ("Gyroscope", CYAN, "^"),
 }
 ACTIVITY = {
-    "Walking": ("#2f82b7", "o"),
-    "Jogging": ("#a2316b", "s"),
+    "Walking": ("#00a087", "o"),
+    "Jogging": ("#d6922b", "s"),
     "Stairs": (INK, "^"),
-    "Sitting": ("#a87a12", "D"),
-    "Standing": ("#6f8420", "v"),
+    "Sitting": ("#9a6fb0", "D"),
+    "Standing": ("#7e6148", "v"),
 }
 STYLE = {
     "font.family": "sans-serif",
@@ -49,7 +50,8 @@ STYLE = {
     "ytick.major.width": 0.6,
     "xtick.major.size": 2.5,
     "ytick.major.size": 2.5,
-    "lines.linewidth": 1.1,
+    "lines.linewidth": 1.2,
+    "lines.solid_capstyle": "round",
     "lines.markersize": 4,
     "text.color": INK,
     "axes.labelcolor": INK,
@@ -88,15 +90,27 @@ def xgrid(ax):
     ax.tick_params(axis="y", length=0)
 
 
+def luminance(color):
+    r, g, b = (v / 12.92 if v <= 0.04 else ((v + 0.055) / 1.055) ** 2.4 for v in matplotlib.colors.to_rgb(color))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
 def reads_white(color):
     """Whether white is clearer than ink on this colour."""
-    r, g, b = (v / 12.92 if v <= 0.04 else ((v + 0.055) / 1.055) ** 2.4 for v in color[:3])
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.2
+    return luminance(color) < 0.229
+
+
+def legible(color, paper="white"):
+    """The same hue, darkened on white paper until text reaches a contrast of 4.5 to 1."""
+    c = np.array(matplotlib.colors.to_rgb(color))
+    while luminance(paper) > 0.5 and (luminance(paper) + 0.05) / (luminance(c) + 0.05) < 4.5:
+        c = c * 0.97
+    return tuple(c)
 
 
 def heat(ax, m, rows, cols, fmt="{:.0f}", cmap=None, vmin=0, vmax=100, size=None):
     """A labelled matrix. Each number takes whichever of ink and white reads better on its cell."""
-    cmap = cmap or matplotlib.colors.LinearSegmentedColormap.from_list("teal", ["#f4f8f7", "#8cc4ba", TEAL, "#073f3c"])
+    cmap = cmap or matplotlib.colors.LinearSegmentedColormap.from_list("navy", [(0, "#f5f7fb"), (0.45, "#aab9da"), (0.52, "#8799c6"), (0.56, "#5f75a8"), (0.75, NAVY), (1, "#1b2947")])
     im = ax.imshow(m, cmap=cmap, vmin=vmin, vmax=vmax, aspect="auto")
     for i in range(len(m)):
         for j in range(len(m[0])):

@@ -9,8 +9,8 @@ from .panels import cost, rates
 from .style import SENSOR, STYLE, letter, plt
 
 THEMES = {
-    "overview.png": dict(paper="white", ink="#1b2a33", rule="#e3e9eb", grey="#c9d4d7", FUSION="#00786b", ACC="#b4501e", GYRO="#4a5a8c"),
-    "overview-dark.png": dict(paper="#0d1117", ink="#e6eff0", rule="#26323a", grey="#32434d", FUSION="#4cc3b1", ACC="#f2915f", GYRO="#9aaae0"),
+    "overview.png": dict(paper="white", ink="#1f2a44", rule="#e4e8f0", grey="#cfd7e5", FUSION="#3c5488", ACC="#e64b35", GYRO="#2f9ebe"),
+    "overview-dark.png": dict(paper="#0d1117", ink="#e8edf6", rule="#262f42", grey="#33405f", FUSION="#93a9e0", ACC="#ff8a73", GYRO="#67cbe2"),
 }
 
 
