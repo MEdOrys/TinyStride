@@ -35,7 +35,7 @@ def sampling():
     fig, (a, b, c) = row(3, wspace=0.3)
     P.rates(a, P.table("validation/designs").query("precision == 'INT8'"), "oof_f1", direct=False)
     a.set(ylabel="Macro F1 (%)", ylim=(56, 89))
-    P.cost(b)
+    P.cost(b, short=True)
     box = b.get_position()
     b.set_position([box.x0 + 0.035, box.y0 - 0.14, box.width - 0.035, box.height + 0.2])
     P.phone(c)
@@ -48,7 +48,6 @@ def wearers():
     fig, (a, b, c) = row(3, [1.1, 1, 1.05])
     P.folds(a)
     P.people(b)
-    b.texts[-1].set_text(b.texts[-1].get_text().replace(" (dashed)", "").replace(" (shaded)", ""))
     names, cm = list(ACTIVITY), P.table("validation/confusion")
     m = cm[cm.design == FIXED].pivot(index="true", columns="predicted", values="windows").loc[names, names].to_numpy()
     short = ["Walk", "Jog", "Stairs", "Sit", "Stand"]

@@ -139,7 +139,7 @@ def build():
             ]),
             ("wearers", "Scores depended on who was tested", thirds, 6.45, [
                 f"d, Validation minus test ranged from {pp(k['lo'], 1)} to {pp(k['hi'], 1)} pp across folds. The +12.0 pp gap of the original split was not a general pattern.",
-                "e, Scores of all 51 people at 5 Hz INT8. Shading marks the interquartile range and the dashed line the median.",
+                "e, Scores of all 51 people at 5 Hz INT8. Each dot is one person. The bar marks the interquartile range and the open point the median.",
                 f"f, Main errors at 5 Hz INT8: {k['cm'].loc['Walking', 'Stairs']:.0%} of walking was called stairs and {k['cm'].loc['Sitting', 'Standing']:.0%} of sitting was called standing.",
             ]),
             ("gyroscope", "A gyroscope helped at 10 Hz, not at 5 Hz", thirds, 6.45, [
