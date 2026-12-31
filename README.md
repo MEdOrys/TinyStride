@@ -64,7 +64,7 @@
   <img src="docs/assets/overview.png" alt="Test macro F1 at four sampling rates for three sensor inputs, with MAC counts and file sizes for the reference and selected designs">
 </picture>
 
-**Figure 1 | Lower sampling cuts computation and integer weights cut file size.** **a**, Test macro F1 of FP32 models in the original split, averaged over three seeds. Shaded bars show 95% intervals over eight test participants. **b**, Cost of the selected 5 Hz INT8 design (teal) within that of the 20 Hz FP32 reference (grey).
+**Figure 1 | Lower sampling cuts computation and integer weights cut file size.** **a**, Test macro F1 of FP32 models in the original split, averaged over three seeds. Shaded bars show 95% intervals over eight test participants. **b**, Cost of the selected 5 Hz INT8 design (blue) within that of the 20 Hz FP32 reference (grey).
 
 In the original split the selected design scored 0.808 on eight unseen people and the reference 0.802. The paired 95% interval of the difference was −0.0148 to +0.0306, so the data establish neither superiority nor equivalence. Performance fell at 2 Hz on the wrist and in a separate phone dataset. [Read study 1 →](docs/STUDY1.md) · [Design explorer](https://medorys.github.io/TinyStride/explorer.html)
 
