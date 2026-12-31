@@ -1,0 +1,11 @@
+activity,status,recording_pairs
+Jogging,missing,1
+Jogging,ok,50
+Sitting,implausible clock,1
+Sitting,ok,50
+Stairs,missing,3
+Stairs,ok,48
+Standing,implausible clock,1
+Standing,missing,1
+Standing,ok,49
+Walking,ok,51

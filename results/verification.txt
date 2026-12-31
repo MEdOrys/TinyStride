@@ -1,0 +1,18 @@
+TinyStride | Release verification
+Python 3.12.16 on Linux x86-64
+
+Replayed 108 WISDM and 30 UCI HAR exports against validation and test data.
+Aggregate confusion counts matched the published CSVs. All 36 wrist confidence
+intervals matched. The paired test macro F1 interval for 5 Hz INT8 fusion
+minus 20 Hz FP32 fusion was [-0.014799, +0.030632].
+
+The suite passed 18 tests after generating the five local demonstration
+windows. One vector test skips in the download-only checkout. Warnings
+included TensorFlow converter statistics and MLP convergence.
+All 138 SHA-256 hashes matched. The seed-42 demo includes two errors.
+The original C++ header compiled on the host. The Arduino sketch has not
+been validated on a board. No device power or energy measurements exist.
+
+The offline explorer was tested in Chromium at viewport widths of 390 and
+1,320 pixels. Checks covered the default selection, infeasible budgets,
+sensor and precision filters, reset and CSV download.
