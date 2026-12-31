@@ -11,7 +11,7 @@
   <img src="assets/overview.png" alt="Sampling frequency versus macro F1 for three sensor inputs, alongside MAC counts and model file sizes for the reference and selected designs">
 </picture>
 
-**Figure 1.** **a**, Test macro F1 at four simulated sampling rates, averaged over three seeds with FP32 weights. **b**, The selected model processes 25 time steps per window instead of 100. Fewer time steps reduce computation. Integer quantization reduces file size. [Figure source](../figures/overview.py)
+**Figure 1.** **a**, Test macro F1 at four simulated sampling rates, averaged over three seeds with FP32 weights. Bars show 95% intervals over eight test participants. **b**, The selected model processes 25 time steps per window instead of 100. Fewer time steps reduce computation. Integer quantization reduces file size. [Figure source](../figures/overview.py)
 
 ## Experimental design
 

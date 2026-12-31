@@ -81,6 +81,7 @@ python -m figures.gallery      # study 1, figures 1 to 10
 python -m figures.overview     # README figure 1, light and dark
 python -m validation.plot      # study 2
 python -m extensions.plot      # studies 3 and 4
+python -m figures.banner       # README banner and social preview
 python -m scripts.report       # technical report
 ```
 
@@ -91,6 +92,8 @@ python -m scripts.pages        # docs/index.html, explorer.html, validation.html
 ```
 
 Each page combines a template in `docs/templates/` with one stylesheet (`base.css`), one chart library (`charts.js`) and the released tables. The numbers in the overview text are computed from those tables. The fonts in `docs/assets/fonts/` are Source Serif 4 and Source Sans 3 under the SIL Open Font License.
+
+The study figures and the poster share the panels in `figures/panels.py` and the colours in `figures/style.py`. Teal, orange and indigo always name a sensor input.
 
 The poster needs two extra packages. LibreOffice and Poppler create the PDF and preview.
 

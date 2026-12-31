@@ -12,7 +12,7 @@ Figures 1–10 come from the original single-split study. Figures 11–13 come f
 
 ![Wrist measurements](../results/figures/fig2_raw_signals.png)
 
-**2 · Example signals.** The three axes of each sensor come from one training participant. These traces illustrate movement patterns. They do not represent population averages.
+**2 · Example signals.** Orange shades show the accelerometer and indigo shades the gyroscope. The three axes of each sensor come from one training participant. These traces illustrate movement patterns. They do not represent population averages.
 
 ![Acceleration spectrum](../results/figures/fig3_spectrum.png)
 
@@ -34,7 +34,7 @@ Figures 1–10 come from the original single-split study. Figures 11–13 come f
 
 ![Quantization and storage](../results/figures/fig7_quantization.png)
 
-**7 · Precision.** FP16 stores reduced-precision weights. INT8 uses integer input and output with calibration on training data. File overhead limits the savings from smaller weights. [Paired changes](../results/contrasts.csv)
+**7 · Precision.** FP16 stores reduced-precision weights. INT8 uses integer input and output with calibration on training data. Filled points in **b** have a 95% interval that excludes zero. File overhead limits the savings from smaller weights. [Paired changes](../results/contrasts.csv)
 
 ![Classification errors](../results/figures/fig8_confusion.png)
 
@@ -42,7 +42,7 @@ Figures 1–10 come from the original single-split study. Figures 11–13 come f
 
 ![Validation frontier](../results/figures/fig9_pareto.png)
 
-**9 · Design selection.** Outlined points are nondominated across validation F1, file bytes and MAC count. Both panels project the same three-dimensional comparison. The orange ring identifies the constrained choice. [Selection code](../src/pareto.py)
+**9 · Design selection.** Outlined points are nondominated across validation F1, file bytes and MAC count. Both panels project the same three-dimensional comparison. The three formats of a design share its MACs and overlap in **a**. The ring identifies the constrained choice and the shading marks designs within the MAC limit and F1 floor. [Selection code](../src/pareto.py)
 
 ## Independent replication
 
@@ -58,7 +58,7 @@ Figures 1–10 come from the original single-split study. Figures 11–13 come f
 
 ![Gyroscope](assets/gyroscope.png)
 
-**12 · Value of a gyroscope.** Paired gain by sampling rate and activity, and accuracy against computation. [Methods](../extensions/README.md#is-a-gyroscope-necessary) · [Tables](../results/extensions/)
+**12 · Value of a gyroscope.** Paired gain by sampling rate and activity, and accuracy against computation. Points are filled where the 95% interval excludes zero. [Methods](../extensions/README.md#is-a-gyroscope-necessary) · [Tables](../results/extensions/)
 
 ![Robustness](assets/robustness.png)
 
