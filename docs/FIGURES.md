@@ -48,7 +48,7 @@ Figures 1–10 come from the original single-split study. Figures 11–13 come f
 
 ![Phone replication](../results/figures/fig10_uci_har.png)
 
-**10 · UCI HAR.** The phone experiment uses the original 128-sample windows at 50 Hz, retraining at each simulated rate. Bars span the three seeds. [Phone scores](../results/uci_har.csv)
+**10 · UCI HAR.** The phone experiment uses the original 128-sample windows at 50 Hz, retraining at each simulated rate. Shaded bars span the three seeds. [Phone scores](../results/uci_har.csv)
 
 ## Five-fold studies
 

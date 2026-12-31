@@ -35,9 +35,9 @@
 
 | | Question | Answer |
 |:-:|:--|:--|
-| [**1**](#1--sampling-rate-and-precision) | How far can the sampling rate fall? | A 5 Hz INT8 model scored **81.71%** macro F1 and the 20 Hz FP32 reference 81.55%, with **75.3% fewer** multiply–accumulates (MACs). |
+| [**1**](#1--sampling-rate-and-precision) | How far can the sampling rate fall? | With both sensors, a 5 Hz INT8 model scored **81.71%** macro F1 and the 20 Hz FP32 reference 81.55%, with **75.3% fewer** multiply–accumulates (MACs). |
 | [**2**](#2--generalization-to-new-wearers) | Do scores depend on who is tested? | Strongly. Validation minus test ranged from **−15.79 to +7.89** points across five folds. |
-| [**3**](#3--the-value-of-a-gyroscope) | Is a gyroscope necessary? | We found no benefit at 5 Hz. At 10 Hz it added **2.17** points, mainly on stairs. |
+| [**3**](#3--the-value-of-a-gyroscope) | Is a gyroscope necessary? | We found no benefit at 5 Hz, where the accelerometer alone scored 82.48%. At 10 Hz it added **2.17** points, mainly on stairs. |
 | [**4**](#4--robustness-to-wear-and-sensor-faults) | What disturbs the models? | Watch angle. A 30° rotation cost **5.2 to 8.7** points. INT8 was nearly as stable as FP32. |
 
 <sub>Macro F1 is pooled over five participant-disjoint folds and averaged over three training seeds. Differences are in percentage points. Intervals and limits appear in each study. Device energy was not measured.</sub>
@@ -72,20 +72,20 @@ In the original split the selected design scored 0.808 on eight unseen people an
 
 ![Validation and test scores by fold, participant scores, sampling-rate curves and activity scores](docs/assets/validation.png)
 
-**Figure 2 | The validation–test gap changes sign across groups of people.** **a**, Validation and test macro F1 by fold for the 5 Hz INT8 design. The original split is shown separately. **b**, Scores of the 51 held-out participants, one dot each, in bins of five points. **c**, Pooled macro F1 of INT8 models. **d**, Pooled F1 by activity. Shaded bars in **c** show 95% participant bootstrap intervals.
+**Figure 2 | The validation–test gap changes sign across groups of people.** **a**, Validation and test macro F1 by fold for the 5 Hz INT8 design. Numbers give validation minus test in percentage points. The original split is shown separately. **b**, Scores of the 51 held-out participants, one dot each, in bins of five points. **c**, Pooled macro F1 of INT8 models. **d**, Pooled F1 by activity. Shaded bars in **c** show 95% participant bootstrap intervals.
 
 | Both sensors | Pooled macro F1 (95% CI) | Test F1, mean ± SD of folds | Mean gap | Participant median (IQR) |
 |:--|--:|--:|--:|--:|
 | 20 Hz FP32 | 81.55% (77.90–84.99) | 81.49 ± 3.28% | −0.34 | 84.17% (74.87–90.53) |
 | 5 Hz INT8 | 81.71% (77.60–85.32) | 81.70 ± 4.21% | −2.06 | 86.31% (71.17–91.81) |
 
-The paired difference was +0.16 points (95% CI −1.04 to +1.20). The 11.96-point gap of the original split was not a general pattern and mostly reflected who was in each group. Three folds selected the accelerometer at 5 Hz, one selected both sensors at 10 Hz and one had no eligible design. [Read study 2 →](validation/README.md) · [Interactive results](https://medorys.github.io/TinyStride/validation.html)
+The paired difference was +0.16 points (95% CI −1.04 to +1.20). The 11.96-point gap of the original split was not a general pattern and mostly reflected who was in each group. Three folds selected the accelerometer at 5 Hz, one selected both sensors at 10 Hz and one had no eligible design. The dual-sensor 5 Hz design of the original split was not selected in any fold. [Read study 2 →](validation/README.md) · [Interactive results](https://medorys.github.io/TinyStride/validation.html)
 
 ### 3 · The value of a gyroscope
 
 ![Gain from the gyroscope by sampling rate, by activity, and accuracy against computation](docs/assets/gyroscope.png)
 
-**Figure 3 | A gyroscope helped at 10 Hz and not at 5 Hz.** INT8 models. **a**, Macro F1 with both sensors minus accelerometer only. **b**, The same gain by activity. **c**, Macro F1 against computation. Shaded bars show 95% participant bootstrap intervals. Points in **a** and **b** are filled where the interval excludes zero.
+**Figure 3 | A gyroscope helped at 10 Hz and not at 5 Hz.** INT8 models. **a**, Macro F1 with both sensors minus accelerometer only. **b**, The same gain by activity. **c**, Macro F1 against computation, on a logarithmic axis. Shaded bars show 95% participant bootstrap intervals. Points in **a** and **b** are filled where the interval excludes zero.
 
 The accelerometer alone at 5 Hz scored 82.48%. The best INT8 design, both sensors at 10 Hz, scored 83.12% with 2.5 times the MACs. The difference was +0.64 points (95% CI −0.88 to +2.22). [Read study 3 →](extensions/README.md#is-a-gyroscope-necessary) · [Interactive results](https://medorys.github.io/TinyStride/extensions.html)
 
