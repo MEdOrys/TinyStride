@@ -60,7 +60,7 @@ p.setFont('Helvetica-Bold',11);p.setFillColor(HexColor(navy));p.drawRightString(
 para(137,abstract,11.5,limit=119)
 table(262,[['Design','Val F1','Test F1','Accuracy','Bytes','MACs']]+[[label(a),f'{a.val_f1:.4f}',f'{a.test_f1:.4f}',f'{a.test_accuracy:.2%}',f'{a.size_bytes:,.0f}',f'{a.macs:,}'] for a in [ref,q]],[164,62,65,77,70,82])
 fig(9,343,240)
-para(595,'<b>Figure 9.</b> Both panels project the same three-objective frontier. The orange ring marks the selected design. Overlapping symbols can hide designs with nearly identical validation scores.',9.5,limit=50)
+para(595,'<b>Figure 9.</b> Both panels project the same three-objective frontier. The ring marks the selected design and dark outlines the nondominated ones. The three formats of a design share its MACs, so they overlap in <b>a</b>.',9.5,limit=50)
 sub(659,'Decision rule')
 para(672,f'Keep files up to 32 KiB, at most 100,000 MACs and validation macro F1 of at least {ref.val_f1-.02:.5f} (reference minus 0.02). Of {s.feasible.sum()} eligible designs, minimize MACs, then bytes, then maximize validation F1. The rate and file savings do not establish battery life.',10,limit=66)
 p.showPage()
