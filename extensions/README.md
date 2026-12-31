@@ -96,7 +96,7 @@ bash extensions/run.sh
 python -m pytest -q
 ```
 
-The script keeps finished work, so it can be restarted. Models and participant-level matrices stay in `runs/ext/` and out of version control.
+The script keeps finished work, so it can be restarted. Participant-level matrices stay in `runs/ext/` and out of version control. The window-length networks are scored and not saved.
 
 | File | Contents |
 |:--|:--|
