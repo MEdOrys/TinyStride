@@ -1,0 +1,22 @@
+# Single source of truth for every experiment. Nothing below is tuned on test data.
+data:
+  device: watch
+  activities: {A: Walking, B: Jogging, C: Stairs, D: Sitting, E: Standing}
+  base_rate_hz: 20
+  window_s: 5.0
+  overlap: 0.5
+  max_gap_s: 0.25          # a longer gap in either sensor splits the recording
+split: {seed: 2027, train: 35, val: 8, test: 8}   # by participant, fixed once
+grid:
+  sensors: [ACC, GYRO, FUSION]
+  rates_hz: [20, 10, 5, 2]
+  precisions: [FP32, FP16, INT8]
+  seeds: [42, 123, 2027]   # weight initialisation and batch order
+training: {epochs: 50, patience: 7, batch_size: 64, learning_rate: 0.001}
+quantization: {calibration_windows: 300}
+latency: {warmup: 200, runs: 2000}
+bootstrap: {resamples: 2000, seed: 0}
+constraints: {max_size_kb: 32, max_macs: 100000, max_f1_drop: 0.02}
+uci_har:
+  rates_hz: [50, 25, 10, 5, 2]
+  val_subjects: 4
