@@ -24,11 +24,12 @@
 
 **Wearable classifiers often sample motion faster than they need to.** TinyStride measures how far the sampling rate, the sensors and the numerical precision can be reduced before recognition suffers. We trained small 1D convolutional networks on wrist recordings of 51 people doing five activities. Every test score comes from people the model never saw.
 
-<a href="https://medorys.github.io/TinyStride/"><picture>
+<p align="center">
+  <a href="https://medorys.github.io/TinyStride/"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/site-dark.png">
   <img src="docs/assets/site-light.png" alt="Project site. Choose a sampling rate and sensors to see how many readings, how much computation and how much accuracy remain." width="100%">
-</picture></a>
-<p align="center"><sub>Choose a sampling rate and sensors on the <a href="https://medorys.github.io/TinyStride/">project site</a> to see what the network reads, what it costs and how well it scores.</sub></p>
+  </picture></a>
+  <br><sub>Choose a sampling rate and sensors on the <a href="https://medorys.github.io/TinyStride/">project site</a> to see what the network reads, what it costs and how well it scores.</sub></p>
 
 ## Key findings
 
