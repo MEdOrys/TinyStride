@@ -21,7 +21,9 @@ ref=s.query('sensor=="FUSION" and rate_hz==20 and precision=="FP32"').iloc[0]
 lo,hi=map(float,re.search(r'\[(-?[\d.]+), \+?(-?[\d.]+)\]',(R/'verification.txt').read_text()).groups())
 u=pd.read_csv(R/'uci_har.csv').groupby(['precision','rate_hz']).test_macro_f1.mean()
 p=Canvas('report/TinyStride_Technical_Report.pdf',pagesize=(612,792))
+AUTHOR='Yilin Wang'
 p.setTitle('TinyStride | Resource-efficient wrist activity recognition')
+p.setAuthor(AUTHOR)
 navy='#103451';teal='#007A72';slate='#41596C'
 def text(x,y,t,n=10,col=navy,b=False):
     p.setFillColor(HexColor(col));p.setFont('Helvetica-Bold' if b else 'Helvetica',n)
@@ -54,6 +56,7 @@ def label(a):return f'{a.sensor} / {a.rate_hz} Hz / {a.precision}'
 abstract=f'How much wrist motion data does a five-class classifier need? Across 51 participants, we compared 36 designs under three training seeds. A validation rule selected {label(q)}. It used {int(q.macs):,} multiply-accumulates (MACs) per window, {1-q.macs/ref.macs:.1%} fewer than the 20 Hz dual-sensor FP32 reference. Mean test macro F1 was {q.test_f1:.3f} versus {ref.test_f1:.3f}. The paired 95% interval for the difference was [{lo:+.3f}, {hi:+.3f}].'
 Path('report/abstract.md').write_text('# TinyStride\n\n'+abstract+' Resource figures describe computation and storage. On-device power remains unmeasured.\n')
 page(1,'01   /   Summary','TinyStride  |  Wrist activity recognition')
+p.setFont('Helvetica-Bold',11);p.setFillColor(HexColor(navy));p.drawRightString(566,792-82,AUTHOR)
 para(137,abstract,11.5,limit=119)
 table(262,[['Design','Val F1','Test F1','Accuracy','Bytes','MACs']]+[[label(a),f'{a.val_f1:.4f}',f'{a.test_f1:.4f}',f'{a.test_accuracy:.2%}',f'{a.size_bytes:,.0f}',f'{a.macs:,}'] for a in [ref,q]],[164,62,65,77,70,82])
 fig(9,343,240)
