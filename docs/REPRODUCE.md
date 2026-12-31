@@ -2,7 +2,7 @@
 
 [Project overview](../README.md) · [Figure gallery](FIGURES.md) · [Data attribution](../data/README.md)
 
-Choose a route based on what you want to check. Run commands from the repository root. The published results describe a single participant split.
+Choose a route based on what you want to check. Run commands from the repository root. The original report describes a single participant split. The [five-fold supplement](../validation/README.md) gives the separate protocol for 540 grouped evaluations.
 
 | Route | UCI archives | Training | What it checks |
 |:--|:--:|:--:|:--|

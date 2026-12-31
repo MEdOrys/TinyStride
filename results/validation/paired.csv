@@ -1,0 +1,2 @@
+comparison,delta,ci_low,ci_high,better_people,worse_people,tied_people,median_individual_delta
+Fixed 5 Hz INT8 fusion minus reference,0.00157454685,-0.0103979179,0.0119501112,27,24,0,0.0107486103

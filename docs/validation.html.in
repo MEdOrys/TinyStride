@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TinyStride | Five-fold participant validation</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:24px 5% 50px;max-width:1280px;color:#142f40;background:#fcfcf9;font:16px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:2px solid;padding-bottom:13px}header b{font-size:24px;color:#007465}
+a{color:#006c61;text-underline-offset:4px}nav{display:flex;flex-wrap:wrap;gap:16px;font-size:14px}
+h1,h2,p{margin:0}h1{font:600 clamp(35px,4.5vw,60px)/1.07 Georgia,serif;letter-spacing:-1.2px;margin:12px 0}
+h2{font:600 26px Georgia,serif;margin-bottom:10px}p{max-width:85ch;color:#475e6d}
+section,footer{margin-top:30px;padding-top:20px;border-top:1px solid #adc1c1}
+.tag{margin-top:30px;font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:#006c61;font-weight:bold}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:5%}.grid>div{min-width:0}
+#stats{display:grid;grid-template-columns:repeat(3,1fr);background:#e6f2ef;margin:16px 0 25px}
+#stats div{padding:16px 5%}#stats strong{display:block;font:600 34px Georgia,serif;color:#00675b}
+small,label,footer,#stats{font-size:14px}small{display:block;color:#445966;margin:6px 0}
+select{font:inherit;font-weight:600;color:#143644;border:1px solid #779696;border-radius:4px;background:white;padding:8px;max-width:100%}
+.scroll{overflow:auto;margin:14px 0}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}
+td,th{text-align:right;border-bottom:1px solid #d6e0e0;padding:9px 10px}td:first-child,th:first-child,.left{text-align:left;padding-left:0}
+th{color:#40616a}svg{display:block;width:100%;height:auto;margin-top:12px}svg text{font:13px system-ui;fill:#365362}
+#paired{margin-top:12px}summary{font-weight:600;cursor:pointer;color:#006c61}
+@media(max-width:720px){.grid,#stats{grid-template-columns:1fr;gap:12px}#stats div{padding:10px 15px}#stats strong{font-size:28px}section{margin-top:20px}}
+</style></head>
+<body>
+<header><b>TinyStride</b><nav><a href="https://medorys.github.io/TinyStride/">Single split</a><a href="https://github.com/MEdOrys/TinyStride/tree/main/validation">Methods</a><a href="https://github.com/MEdOrys/TinyStride/tree/main/results/validation">CSV tables</a></nav></header>
+<main>
+<div class="tag">WISDM wrist study &nbsp; / &nbsp; Five-fold cross-validation</div>
+<h1>How well does the model generalize to new wearers?</h1>
+<p>Each of 51 participants contributed to the test set once. We trained 180 networks and evaluated each in three formats, giving 540 held-out evaluations across five activities.</p>
+<section>
+<div class="row"><h2>Performance on unseen participants</h2><label>View &nbsp;<select id="view"></select></label></div>
+<div aria-live="polite"><p id="definition"></p><div id="stats"></div></div>
+<div class="grid">
+<div><h2>Validation and test scores</h2><small>Macro F1 by fold · <b style="color:#a54820">○ Validation</b> &nbsp; <b style="color:#007465">● Test</b></small><div id="gap"></div></div>
+<div><h2>Individual performance</h2><small>Participant counts by macro F1 · 5 percentage points per bin</small><div id="hist"></div></div>
+</div>
+<p id="paired"></p>
+<details><summary>Inspect activity scores and participant counts</summary><div class="grid"><div class="scroll" id="classes"></div><div class="scroll" id="bins"></div></div></details>
+</section>
+<section><h2>Was the original 11.96-point gap a general pattern?</h2>
+<p id="gaptext"></p>
+<div class="scroll" id="gaps"></div><small>Both sensors. Scores are macro F1 averaged over three seeds. “Rescored” applies the cross-validation models that never saw a person to the original groups of eight. This comparison was added after the results were known and is descriptive.</small>
+</section>
+<section><h2>Which designs passed the validation rule?</h2>
+<p>Each fold had eight validation participants. The model had to stay within two macro F1 points of that fold’s reference, 32 KiB and 100,000 MACs. Among eligible designs, we minimized MACs, then file size, then preferred higher validation F1. <span id="none"></span></p>
+<div class="scroll" id="results"></div><small>Groups show training / validation / test participants. Scores average three seeds. Gap is validation minus test in percentage points. The selection table stays fixed when you change the view.</small>
+</section>
+<section><h2>All 36 fixed designs</h2><p>Inspect the same configuration across all five folds. Test scores are descriptive and did not determine the fold selections.</p>
+<div class="scroll" id="all"></div></section>
+<section><h2>How to interpret these results</h2>
+<p>We pooled held-out confusion matrices across folds for each seed before averaging macro F1 across seeds. Each individual score averages F1 over activities recorded for that wearer, then over seeds. These two summaries weight participants differently.</p>
+<p style="margin-top:12px">Intervals use 2,000 paired participant bootstrap samples with fitted models held fixed. They exclude retraining uncertainty. This study reuses the original WISDM cohort and simulates lower sampling rates. Performance on new devices and energy use remain untested.</p>
+</section></main>
+<footer><b>TinyStride · Validation supplement</b><a href="https://github.com/MEdOrys/TinyStride">GitHub repository ↗</a></footer>
+<script>
+const data=__DATA__;
+const el=id=>document.getElementById(id), pct=v=>(100*v).toFixed(2)+'%', pp=v=>(v>0?'+':'')+(100*v).toFixed(2);
+const table=(id,heads,rows)=>{el(id).innerHTML='<table><thead><tr>'+heads.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table>'};
+const names={'Reference':'20 Hz FP32 · Both sensors','FUSION 5 Hz INT8':'5 Hz INT8 · Both sensors','Selected by fold':'Selected per fold'};
+const view=el('view');
+data.participants.slice().reverse().forEach(r=>view.add(new Option(names[r.design],r.design)));
+const txt=(x,y,t,align='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+align+'">'+t+'</text>';
+const line=(x,y,u,v,c='#cddbdc',w=1)=>'<line x1="'+x+'" x2="'+u+'" y1="'+y+'" y2="'+v+'" stroke="'+c+'" stroke-width="'+w+'"/>';
+const svg=(id,title,s)=>el(id).innerHTML='<svg role="img" aria-label="'+title+'" viewBox="0 0 460 230">'+s+'</svg>';
+function draw(){
+ const key=view.value,sel=key==='Selected by fold',ref=key==='Reference';
+ const m=data.participants.find(r=>r.design===key), bins=data.histogram.filter(r=>r.design===key);
+ el('definition').textContent=sel?'The design was chosen independently in each fold using validation performance and resource limits.':'The sensor inputs, rate and precision stayed fixed. We retrained the network separately in every fold.';
+ const pairs=data.folds.map(r=>[+(sel?r.val_f1:ref?r.reference_val:r.fusion5_val),+(sel?r.test_f1:ref?r.reference_f1:r.fusion5_f1)]);
+ const avg=pairs.reduce((n,p)=>n+p[0]-p[1],0)/5;
+ el('stats').innerHTML=[['Pooled macro F1',pct(m.oof_f1),'95% CI '+pct(m.ci_low)+' – '+pct(m.ci_high)],['Mean fold gap',pp(avg)+' pp','Validation minus test'],['Median participant F1',pct(m.median),'IQR '+pct(m.q1)+' – '+pct(m.q3)]].map(a=>'<div>'+a[0]+'<strong>'+a[1]+'</strong>'+a[2]+'</div>').join('');
+ let s='',h='';
+ const start=Math.max(0,Math.min(.7,Math.floor(Math.min(...pairs.flat())*10)/10-.1)),x=v=>65+330*(v-start)/(1-start);
+ for(let k=Math.round(start*10);k<=10;k++){let a=x(k/10);s+=line(a,10,a,190)+txt(a,215,k*10+'%')}
+ pairs.forEach(([v,t],i)=>{let y=25+37*i;s+=txt(0,y+4,'Fold '+(i+1),'start')+line(x(v),y,x(t),y,'#93a7ad',3)+'<circle cx="'+x(v)+'" cy="'+y+'" r="6" fill="white" stroke="#a54820" stroke-width="2"/><circle cx="'+x(t)+'" cy="'+y+'" r="4.5" fill="#007465"/>'+txt(458,y+4,pct(t),'end')});
+ svg('gap','Validation and test macro F1 by fold',s);
+ const max=Math.ceil(Math.max(...bins.map(b=>b.people))/4)*4;
+ for(let i=0;i<=4;i++){let y=190-i*42;h+=line(32,y,432,y)+txt(24,y+4,i*max/4,'end')+txt(32+100*i,215,25*i+'%')}
+ bins.forEach((r,i)=>{let a=r.people*168/max;h+='<rect x="'+(33+20*i)+'" y="'+(190-a)+'" width="18" height="'+a+'" fill="#007465"><title>'+pct(r.low)+' – '+pct(r.high)+' · '+r.people+' people</title></rect>';if(a)h+=txt(42+20*i,185-a,r.people)});
+ svg('hist','Distribution of participant macro F1',h);
+ table('classes',['Activity','F1'],data.activities.filter(r=>r.design===key).map(r=>[r.activity,pct(r.f1)]));
+ table('bins',['F1 range','Participants'],bins.map(r=>[Math.round(100*r.low)+'–'+Math.round(100*r.high)+'%',r.people]));
+ const d=data.paired[sel?1:0];
+ el('paired').textContent=ref?'The reference uses both sensors at 20 Hz with FP32 weights.':'Difference from the 20 Hz FP32 reference in pooled macro F1 was '+pp(d.delta)+' percentage points (paired 95% CI '+pp(d.ci_low)+' to '+pp(d.ci_high)+').';
+}
+const g=data.gap.find(r=>r.design==='FUSION 5 Hz INT8'),fg=data.folds.map(r=>r.fusion5_val-r.fusion5_f1);
+el('gaptext').textContent='No. For the 5 Hz INT8 design, validation minus test ranged from '+pp(Math.min(...fg))+' to '+pp(Math.max(...fg))+' percentage points across folds and averaged '+pp(fg.reduce((a,b)=>a+b)/5)+'. The original gap mostly reflected who was in each group. When models that never saw these people rescored the original validation and test groups, the gap was '+pp(g.oof_gap)+' points. Two random groups of eight people differed by at least '+(100*g.original_gap).toFixed(2)+' points in '+(100*g.random_share_as_large).toFixed(1)+'% of '+g.draws.toLocaleString('en-US')+' draws.';
+table('gaps',['Design','Original validation','Original test','Gap (pp)','Rescored validation group','Rescored test group','Gap (pp)','Random groups, 95% range (pp)'],data.gap.map(r=>[names[r.design].split(' · ')[0],pct(r.original_val),pct(r.original_test),pp(r.original_gap),pct(r.oof_val_group),pct(r.oof_test_group),pp(r.oof_gap),pp(r.random_low)+' to '+pp(r.random_high)]));
+const no=data.folds.filter(r=>!r.eligible).map(r=>r.fold);
+if(no.length)el('none').textContent='No design passed in fold '+no.join(', ')+', so we report no selection there and no pooled estimate for the selection procedure.';
+table('results',['Fold','Groups','F1 floor','Eligible','Design','Validation','Test','Gap (pp)'],data.folds.map(r=>[r.fold,[51-8-r.test_people,8,r.test_people].join(' / '),pct(r.floor),r.eligible,r.design,...(r.eligible?[pct(r.val_f1),pct(r.test_f1),pp(r.gap)]:['—','—','—'])]));
+table('all',['Sensor','Hz','Format','Pooled F1','95% CI','Fold mean','Fold SD (pp)','MACs','Bytes'],data.designs.map(r=>[r.sensor,r.rate_hz,r.precision,pct(r.oof_f1),pct(r.ci_low)+' – '+pct(r.ci_high),pct(r.mean_fold_f1),(r.sd_fold_f1*100).toFixed(2),r.macs.toLocaleString('en-US'),r.bytes_max]));
+view.onchange=draw;draw();
+</script></body></html>

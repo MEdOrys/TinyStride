@@ -1,0 +1,11 @@
+design,activity,f1
+Reference,Walking,0.752656828
+Reference,Jogging,0.958164119
+Reference,Stairs,0.747823866
+Reference,Sitting,0.808097084
+Reference,Standing,0.81069378
+FUSION 5 Hz INT8,Walking,0.772181606
+FUSION 5 Hz INT8,Jogging,0.92308495
+FUSION 5 Hz INT8,Stairs,0.744637288
+FUSION 5 Hz INT8,Sitting,0.822627042
+FUSION 5 Hz INT8,Standing,0.822777524

@@ -6,18 +6,26 @@
 
 [Research poster](poster/TinyStride_Yilin_Wang.pdf) · [Technical report](report/TinyStride_Technical_Report.pdf) · [Results](results/summary.csv) · [Reproduction guide](docs/REPRODUCE.md)
 
-## Five-fold participant validation · interim results
+## Five-fold participant validation
 
-**2 of 5 folds completed · 216 of 540 evaluations · 20 of 51 held-out participants.** Each fold used 33 training, 8 validation and 10 test participants. All scores are macro F1 averaged over three training seeds.
+**How does the result hold up for new wearers?** We repeated the wrist study with five-fold cross-validation grouped by participant, so each of the 51 participants was tested once. This gave 180 trained networks and 540 test evaluations. It is separate from the original single split below.
 
-| Fold | Fixed 5 Hz INT8 validation | Fixed 5 Hz INT8 test | 20 Hz FP32 test | Validation-selected model | Selected validation | Selected test |
-|:--|--:|--:|--:|:--|--:|--:|
-| 1 | 73.69% | 80.32% | 81.50% | Both sensors · 10 Hz INT8 | 78.14% | 82.80% |
-| 2 | 77.44% | 76.17% | 77.46% | Accelerometer · 5 Hz INT8 | 80.34% | 81.28% |
+**[Explore the five-fold results ↗](https://medorys.github.io/TinyStride/validation.html)** · [Methods and full results](validation/README.md) · [Data tables](results/validation/)
 
-Both fixed designs use both wrist sensors. We refit each network, calibrated INT8 using training windows and locked each fold’s choice using the original validation rule before testing. Fold 1 had three eligible designs and fold 2 had 18. These preliminary scores cover two folds only. Pooled estimates and participant-level uncertainty await all five folds.
+| Both sensors | Pooled macro F1 (95% CI) | Test F1, mean ± SD of folds | Mean gap (pp) | Participant median (IQR) |
+|:--|--:|--:|--:|--:|
+| 20 Hz FP32 | 81.55% (77.90–84.99) | 81.49 ± 3.28% | −0.34 | 84.17% (74.87–90.53) |
+| 5 Hz INT8 | 81.71% (77.60–85.32) | 81.70 ± 4.21% | −2.06 | 86.31% (71.17–91.81) |
 
-[Fold summary](results/validation/folds.csv) · [216 evaluation records](results/validation/core_runs.csv)
+![Validation and test scores by fold, participant scores, sampling-rate curves and activity scores](docs/validation.png)
+
+**Cross-validation figure.** **a**, Validation and test macro F1 by fold for the 5 Hz INT8 design, with the original split shown separately. **b**, Scores of the 51 held-out participants. **c**, Pooled macro F1 of INT8 exports with 95% participant bootstrap intervals. **d**, Pooled F1 by activity. [Figure source](validation/plot.py)
+
+- **5 Hz INT8 and 20 Hz FP32 scored similarly.** The paired difference was +0.16 percentage points (95% CI −1.04 to +1.20). This does not establish equivalence.
+- **The original 11.96-point drop was not a general pattern.** Across folds, the gap for the same design ranged from −15.79 to +7.89 points. It mostly reflected who was in each group. The original groups still differed by 12.15 points when scored by models that had never seen them.
+- **The selected design varied.** Three folds chose the accelerometer at 5 Hz INT8, one chose both sensors at 10 Hz INT8 and in one no design met the rule. No fold chose the original dual-sensor 5 Hz design.
+
+Gaps are validation minus test. These results reuse the original cohort and do not test new devices or energy use.
 
 ## Original single-split study
 
