@@ -45,10 +45,10 @@ def strip(ax, base=7.5, folds=False):
               ("Dense, 16", 32 * 16, INK), ("Softmax, 5", 16 * 5, INK)]
     for i, (name, macs, c) in enumerate(layers):
         y = 18.6 - 4.6 * i
-        w = macs / 18432 * 6
+        w = macs / 18432 * 4.9
         ax.text(42.5, y - 0.6, name, fontsize=small, color="#4a6170")
-        ax.add_patch(Rectangle((50, y - 1.3), max(w, 0.15), 2.6, color=c, lw=0))
-        ax.text(50 + w + 0.5, y - 0.6, f"{macs / 1000:.1f}", fontsize=small, color="#4a6170")
+        ax.add_patch(Rectangle((51.4, y - 1.3), max(w, 0.15), 2.6, color=c, lw=0))
+        ax.text(51.4 + w + 0.5, y - 0.6, f"{macs / 1000:.1f}", fontsize=small, color="#4a6170")
     ax.text(42.5, 0.4, "Thousand MACs at 5 Hz", fontsize=small, color="#4a6170")
     for i, (name, kib) in enumerate((("FP32", 14.71), ("FP16", 11.2), ("INT8", 9.06))):
         y = 17.4 - 5 * i

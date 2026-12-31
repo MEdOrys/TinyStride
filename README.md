@@ -21,7 +21,7 @@
 
 ---
 
-**Wearable classifiers often sample motion faster than they need to.** TinyStride measures how far the sampling rate, the sensors and the numerical precision can be reduced before recognition suffers. We trained small 1D convolutional networks on wrist recordings of 51 people doing five activities. Every score below comes from people the model never saw.
+**Wearable classifiers often sample motion faster than they need to.** TinyStride measures how far the sampling rate, the sensors and the numerical precision can be reduced before recognition suffers. We trained small 1D convolutional networks on wrist recordings of 51 people doing five activities. Every test score comes from people the model never saw.
 
 ## Key findings
 

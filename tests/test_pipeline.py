@@ -117,9 +117,9 @@ def test_end_to_end(fake_wisdm):
     assert (m[m.precision == "INT8"].agreement_vs_fp32 > 0.8).all()
     run.main(["grid"], **kw)                             # resuming adds nothing
     assert len(pd.read_csv(fake_wisdm / "r/metrics.csv")) == 18
-    from src.figures import main as draw
+    from figures.gallery import main as draw
     kw.pop("models"); draw(**kw)
-    assert len(list((fake_wisdm / "r/figures").glob("*.png"))) == 8
+    assert len(list((fake_wisdm / "r/figures").glob("*.png"))) == 9
 
 
 def test_uci_har_loader(tmp_path):

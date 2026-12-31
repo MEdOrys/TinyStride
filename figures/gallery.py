@@ -165,12 +165,13 @@ def quant(s, contrasts, out):
         axs[0].text(i, t + 0.3, f"{t:.1f}", ha="center", fontsize=7)
     axs[0].set(xticks=range(3), xticklabels=g.index, ylabel="Storage (KiB)", ylim=(0, 17))
     axs[0].legend(ncols=2, **ABOVE)
-    y = np.arange(len(c)) + np.repeat(np.arange(3), 4) * 0.7
+    n = len(c) // 3  # rates per sensor
+    y = np.arange(len(c)) + np.repeat(np.arange(3), n) * 0.7
     for yi, r in zip(y, c.itertuples()):
         lab, col, mk = SENSOR[r.key[0]]
         axs[1].errorbar(100 * r.f1_difference, yi, xerr=[[100 * (r.f1_difference - r.ci_low)], [100 * (r.ci_high - r.f1_difference)]], fmt=mk, color=col, capsize=2, elinewidth=0.9)
     for k, (lab, col, _) in enumerate(SENSOR.values()):
-        axs[1].text(-0.2, y[4 * k:4 * k + 4].mean(), lab, transform=axs[1].get_yaxis_transform(), color=col, weight="bold", ha="right", va="center", fontsize=7)
+        axs[1].text(-0.2, y[n * k:n * (k + 1)].mean(), lab, transform=axs[1].get_yaxis_transform(), color=col, weight="bold", ha="right", va="center", fontsize=7)
     axs[1].axvline(0, color=INK, lw=0.6, zorder=0)
     axs[1].set(yticks=y, yticklabels=[f"{k[1]} Hz" for k in c.key], xlabel="Change in macro F1, INT8 minus FP32 (pp)", ylim=(y[-1] + 0.7, -0.7))
     letter(axs[0], "a", -0.16, 1.1)
@@ -239,8 +240,8 @@ def phone(ax, u):
     ax.legend(ncols=2, **ABOVE)
 
 
-def main():
-    cfg, res = yaml.safe_load((ROOT / "configs/experiments.yaml").read_text()), ROOT / "results"
+def main(cfg_path=ROOT / "configs/experiments.yaml", raw=ROOT / "data/raw", results=ROOT / "results"):
+    cfg, res = yaml.safe_load(Path(cfg_path).read_text()), Path(results)
     out = res / "figures"
     out.mkdir(exist_ok=True)
     names = list(cfg["data"]["activities"].values())
@@ -255,7 +256,7 @@ def main():
         pareto(s, cfg["constraints"], out)
         if (res / "uci_har.csv").exists():
             replication(res, out)
-        raw = next((p for p in (ROOT / "data/raw").rglob("raw") if (p / "watch").is_dir()), None)
+        raw = next((p for p in Path(raw).rglob("raw") if (p / "watch").is_dir()), None)
         if raw is None or not (res / "split.json").exists():
             print("Raw recordings not found: figures 2 and 3 were left as they are.")
             return
