@@ -106,7 +106,7 @@ The low-pass filter of the 5 Hz pipeline probably explains much of its tolerance
 
 ## Research poster
 
-<a href="poster/TinyStride_Yilin_Wang.pdf"><img src="poster/TinyStride_Yilin_Wang.png" alt="A1 research poster presented by Yilin Wang covering all four studies" width="560"></a>
+<a href="poster/TinyStride_Yilin_Wang.pdf"><img src="poster/TinyStride_Yilin_Wang.png" alt="A1 research poster presented by Yilin Wang covering all four studies" width="100%"></a>
 
 **Presenter · Yilin Wang** &nbsp;·&nbsp; [A1 PDF](poster/TinyStride_Yilin_Wang.pdf) &nbsp;·&nbsp; [Editable PowerPoint](poster/TinyStride_Yilin_Wang.pptx) &nbsp;·&nbsp; [Source](poster/build.py)
 
