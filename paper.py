@@ -1,0 +1,104 @@
+from reportlab.pdfgen.canvas import Canvas
+from reportlab.lib.utils import ImageReader
+from reportlab.lib.colors import HexColor
+from reportlab.lib.styles import ParagraphStyle
+from reportlab.platypus import Paragraph
+from pathlib import Path
+import pandas as pd
+import numpy as np
+import json
+from run_experiments import stack, bootstrap_f1, interval
+R=Path('results')
+m=pd.read_csv(R/'metrics.csv')
+s=pd.read_csv(R/'summary.csv')
+q=s[s.selected].iloc[0]
+ref=s.query('sensor=="FUSION" and rate_hz==20 and precision=="FP32"').iloc[0]
+def draws(a):
+    d=m[(m.sensor==a.sensor)&(m.rate_hz==a.rate_hz)&(m.precision==a.precision)]
+    return bootstrap_f1(stack(d),2000,0)
+lo,hi=interval(draws(q)-draws(ref))
+u=pd.read_csv(R/'uci_har.csv').groupby(['precision','rate_hz']).test_macro_f1.mean()
+p=Canvas('report/TinyStride_Technical_Report.pdf',pagesize=(612,792))
+p.setTitle('TinyStride | Resource-efficient wrist activity recognition')
+navy='#103451';teal='#007A72';slate='#41596C'
+def text(x,y,t,n=10,col=navy,b=False):
+    p.setFillColor(HexColor(col));p.setFont('Helvetica-Bold' if b else 'Helvetica',n)
+    p.drawString(x,792-y,t)
+def para(y,t,n=11,w=520,x=46,limit=110):
+    a=Paragraph(t,ParagraphStyle('body',fontName='Helvetica',fontSize=n,leading=n*1.38,textColor=HexColor(slate)))
+    h=a.wrap(w,700)[1]
+    if h>limit:print('Overflow',y,h,limit,t[:32])
+    a.drawOn(p,x,792-y-h)
+def page(i,k,t):
+    text(46,43,'TINYSTRIDE    /    WEARABLE COMPUTING',9,teal,True)
+    text(436,43,'TECHNICAL REPORT     01',9,slate)
+    p.setStrokeColor(HexColor('#B8CFD3'));p.line(46,736,566,736);p.line(46,49,566,49)
+    text(46,82,k.upper(),10,teal,True);text(46,116,t,23,navy,True)
+    text(46,761,'WISDM   /   UCI HAR                                      REPRODUCIBLE SOFTWARE STUDY',8,slate)
+    text(530,761,f'{i}  /  5',9,teal,True)
+def fig(i,y,h,x=46,w=520):
+    im=ImageReader(str(next((R/'figures').glob(f'fig{i}_*.png'))))
+    p.drawImage(im,x,792-y-h,w,h,preserveAspectRatio=True,anchor='c',mask='auto')
+def sub(y,t):text(46,y,t,13,teal,True)
+def table(y,rows,widths):
+    for j,row in enumerate(rows):
+        x=46
+        p.setFillColor(HexColor(navy if j==0 else '#EAF4F3' if j%2 else '#F5F8FA'))
+        p.rect(x,792-y-22,520,22,stroke=0,fill=1)
+        for v,w in zip(row,widths):
+            text(x+8,y+15,str(v),9,'#FFFFFF' if j==0 else navy,j==0);x+=w
+        y+=22
+def label(a):return f'{a.sensor} / {a.rate_hz} Hz / {a.precision}'
+abstract=f'How much wrist motion data does a five-class classifier need? Across 51 participants, we compared 36 designs under three training seeds. A validation rule selected {label(q)}. It used {int(q.macs):,} multiply-accumulates (MACs) per window, {1-q.macs/ref.macs:.1%} fewer than the 20 Hz dual-sensor FP32 reference. Mean test macro F1 was {q.test_f1:.3f} versus {ref.test_f1:.3f}. The paired 95% interval for the difference was [{lo:+.3f}, {hi:+.3f}].'
+Path('report/abstract.md').write_text('# TinyStride\n\n'+abstract+' Resource figures describe computation and storage. On-device power remains unmeasured.\n')
+page(1,'01   /   Summary','TinyStride  |  Wrist activity recognition')
+para(137,abstract,11.5,limit=119)
+table(262,[['Design','Val F1','Test F1','Accuracy','Bytes','MACs']]+[[label(a),f'{a.val_f1:.4f}',f'{a.test_f1:.4f}',f'{a.test_accuracy:.2%}',f'{a.size_bytes:,.0f}',f'{a.macs:,}'] for a in [ref,q]],[164,62,65,77,70,82])
+fig(9,343,240)
+para(595,'<b>Figure 9.</b> Both panels project the same three-objective frontier. The orange ring marks the selected design. Overlapping symbols can hide designs with nearly identical validation scores.',9.5,limit=50)
+sub(659,'Decision rule')
+para(672,f'Keep files up to 32 KiB, at most 100,000 MACs and validation macro F1 of at least {ref.val_f1-.02:.5f} (reference minus 0.02). Of {s.feasible.sum()} eligible designs, minimize MACs, then bytes, then maximize validation F1. The rate and file savings do not establish battery life.',10,limit=66)
+p.showPage()
+page(2,'02   /   Data and methods','Compare the same moments at every rate')
+fig(1,137,169)
+sub(329,'Wrist signals and quality control')
+c=pd.read_csv(R/'counts.csv').iloc[:3]
+para(342,f'WISDM [1] provides watch acceleration and angular velocity for walking, jogging, stair use, sitting and standing. We retained 248 of 255 participant-activity pairs. Five lacked paired data and two failed the clock check. Duplicate timestamps were removed. Both streams were interpolated on their shared 20 Hz grid, splitting at gaps over 250 ms. The 35 / 8 / 8 participant split yielded {", ".join(f"{v:,}" for v in c.windows)} windows in training, validation and test respectively.',10.5,limit=104)
+fig(3,450,178,46,255)
+para(455,'<b>Figure 3. Spectral content.</b> Welch spectra of acceleration magnitude use ten-second segments, averaging within each training participant first. At 2 Hz sampling, frequencies above 1 Hz cannot be preserved. An eighth-order Chebyshev I filter with 0.05 dB ripple and a cutoff at 80% of the new Nyquist frequency precedes decimation.',10,244,321,173)
+sub(652,'Timing and leakage controls')
+para(665,'Five-second windows start every 2.5 seconds at every rate. Normalization uses only training windows. Forward-backward filtering uses future samples within the segment. A live system would need causal filtering and a new latency evaluation.',10.5,limit=72)
+p.showPage()
+page(3,'03   /   Model comparison','Where does sampling rate matter?')
+fig(4,135,158)
+para(299,'<b>Figure 4.</b> The baselines use 36 channel statistics at 20 Hz. Sizes compare serialized scikit-learn objects with LiteRT files. The forest counts nodes. The MLP reached its 200-iteration cap. Baseline timing includes features, while CNN timing measures invocation only.',9.5,limit=57)
+sub(374,'A fixed network across input conditions')
+para(386,'The CNN applies 16 width-5 filters, batch normalization, ReLU and 2:1 max pooling, then 32 width-3 filters with ReLU, global average pooling, 16 hidden units and softmax. Adam minimizes sparse cross-entropy at 0.001 with batches of 64. Training stops at 50 epochs or after seven without lower validation loss. The best weights are restored for each seed (42, 123, 2027).',10,limit=77)
+fig(5,469,186)
+f=s[(s.sensor=='FUSION')&(s.precision=='FP32')].set_index('rate_hz')
+para(665,f'<b>Figure 5.</b> For both sensors, reducing 20 Hz to 5 Hz changed test macro F1 from {ref.test_f1:.3f} to {f.loc[5].test_f1:.3f}. At 2 Hz it reached {f.loc[2].test_f1:.3f}. Jogging F1 changed from {ref.f1_Jogging:.3f} to {f.loc[2].f1_Jogging:.3f} at 2 Hz. The fixed kernels span longer physical times at lower rates, so this comparison also changes temporal context.',10,limit=71)
+p.showPage()
+page(4,'04   /   Quantization and errors','What survives integer conversion?')
+fig(7,133,218)
+same=s[(s.sensor==q.sensor)&(s.rate_hz==q.rate_hz)&(s.precision=='FP32')].iloc[0]
+para(360,f'<b>Figure 7.</b> Calibration used 300 class-balanced training windows per WISDM model. For {q.sensor} at {q.rate_hz} Hz, INT8 reduced weight and bias bytes by {1-q.weight_bytes/same.weight_bytes:.1%} and file bytes by {1-q.size_bytes/same.size_bytes:.1%}. Metadata and quantization scales occupy part of the file. INT8 and FP32 agreed on {q.agreement_vs_fp32:.2%} of predictions. FP16 describes weight storage with floating-point input and output.',10,limit=80)
+fig(8,450,188)
+cm=stack(m[(m.sensor==q.sensor)&(m.rate_hz==q.rate_hz)&(m.precision==q.precision)]).sum((0,1))
+cm=cm/cm.sum(1,keepdims=True)
+np.fill_diagonal(cm,0)
+a,b=np.unravel_index(cm.argmax(),cm.shape)
+classes=['walking','jogging','stairs','sitting','standing']
+para(651,f'<b>Figure 8.</b> The largest directional error for the selected model was {classes[a]} classified as {classes[b]} ({cm[a,b]:.1%} of true {classes[a]} windows, pooled across seeds). Test macro F1 was {q.test_f1:.3f} with seed SD {q.test_f1_sd:.3f} and participant bootstrap interval [{q.ci_low:.3f}, {q.ci_high:.3f}]. The validation-to-test gap of {q.val_f1-q.test_f1:.3f} cautions against assuming the same accuracy for a new wearer.',10,limit=83)
+p.showPage()
+page(5,'05   /   Independent replication','Does the trend carry over to phones?')
+fig(10,139,183,46,255)
+para(145,'<b>Figure 10. UCI HAR [2].</b> A separately trained six-class model used total acceleration and body gyroscope signals. The official nine-person test group stayed intact. Four of the 21 training participants provided validation data. Each 128-sample window was filtered independently before decimation. Error bars span the three seeds.',10,239,327,165)
+table(337,[['Phone rate','50 Hz','25 Hz','10 Hz','5 Hz','2 Hz']]+[[p0+' macro F1']+[f'{u[p0,r]:.4f}' for r in (50,25,10,5,2)] for p0 in ['FP32','INT8']],[125,80,80,80,80,75])
+sub(430,'Interpretation')
+para(442,f'At 5 Hz the phone INT8 model scored {u["INT8",5]:.3f}, compared with {u["INT8",50]:.3f} at 50 Hz. Both tasks lost performance at 2 Hz relative to 5 Hz. Device placement, activity labels and window duration differ. This tests a trend after retraining. It does not show that a wrist model works unchanged on a phone.',10.5,limit=75)
+sub(530,'Uncertainty and hardware limits')
+para(542,f'The paired interval on page 1 includes zero. A higher point estimate alone cannot establish superiority or equivalence. We resampled eight test people 2,000 times, pooled their confusion counts per seed and averaged seed F1. These intervals condition on one split. The selected model used an estimated {int(q.peak_activation_bytes):,} bytes for its largest adjacent activation pair. Scratch space, firmware, sensing and filtering are excluded. Single-thread host timings under concurrent load cannot predict microcontroller energy.',10,limit=102)
+sub(655,'Data and attribution')
+para(666,'[1] G. Weiss (2019). WISDM Smartphone and Smartwatch Activity and Biometrics Dataset. UCI Machine Learning Repository. doi:10.24432/C5HK59.<br/>[2] J. Reyes-Ortiz, D. Anguita, A. Ghio, L. Oneto and X. Parra (2013). Human Activity Recognition Using Smartphones. UCI Machine Learning Repository. doi:10.24432/C54S4K.',9,limit=71)
+p.save()
+print(abstract)
