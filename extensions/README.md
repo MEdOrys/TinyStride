@@ -10,7 +10,7 @@ Both studies build on the [five-fold participant validation](../validation/READM
 
 ![Gain from the gyroscope by sampling rate, by activity, and accuracy against computation](../docs/assets/gyroscope.png)
 
-**Figure 1 | The value of a gyroscope depends on the sampling rate.** All panels show INT8 models. **a**, Pooled macro F1 with both sensors minus accelerometer only, with the five fold differences. **b**, The same gain by activity at 5 and 10 Hz. **c**, Pooled macro F1 against computation. Error bars show 95% participant bootstrap intervals. Points in **a** and **b** are filled where the interval excludes zero.
+**Figure 1 | The value of a gyroscope depends on the sampling rate.** All panels show INT8 models. **a**, Pooled macro F1 with both sensors minus accelerometer only, with the five fold differences. **b**, The same gain by activity at 5 and 10 Hz. **c**, Pooled macro F1 against computation, on a logarithmic scale. Shaded bars show 95% participant bootstrap intervals. Points in **a** and **b** are filled where the interval excludes zero.
 
 | Rate, INT8 | Accelerometer | Both sensors | Gain (pp, 95% CI) | People better / worse | MACs, accelerometer / both |
 |:--|--:|--:|--:|--:|--:|
@@ -30,9 +30,9 @@ For these five activities, an accelerometer at 5 Hz is a reasonable default when
 
 We disturbed the held-out recordings and scored the existing models without retraining. This covers 28 disturbed conditions and one undisturbed check for eight designs, or 3,480 evaluations. The undisturbed check reproduced the five-fold confusion matrices exactly.
 
-![Macro F1 under rotation, noise, offset, missing samples, timing error and window length](../docs/assets/robustness.png)
+![Macro F1 under rotation, noise and other window lengths, with a table of losses for all five disturbances](../docs/assets/robustness.png)
 
-**Figure 2 | Rotation causes the clearest losses, and 5 Hz models tolerate noise better.** **a–e**, Pooled macro F1 of INT8 models under five disturbances. Rotation scores average three device axes. **f**, Networks retrained at 5 Hz for each window length. Error bars show 95% participant bootstrap intervals. The vertical scale of **f** differs.
+**Figure 2 | Rotation causes the clearest losses, and 5 Hz models tolerate noise better.** INT8 models. **a**, **b**, Pooled macro F1 under rotation and noise. Rotation scores average three device axes. **c**, Networks retrained at 5 Hz for each window length, on a different vertical scale. Shaded bars show 95% participant bootstrap intervals. **d**, Change from the undisturbed score at every level, in percentage points. Bold values have a 95% interval that excludes zero. Noise and offset are relative to the channel SD and timing error to the 50 ms sampling period.
 
 | Change in macro F1, INT8 (pp) | Accelerometer, 5 Hz | Accelerometer, 20 Hz | Both, 5 Hz | Both, 20 Hz |
 |:--|--:|--:|--:|--:|
