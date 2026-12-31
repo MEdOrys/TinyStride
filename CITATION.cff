@@ -4,5 +4,6 @@ title: "TinyStride: Resource-efficient wrist activity recognition"
 type: software
 version: "1.0.0"
 authors:
-  - name: "TinyStride contributors"
+  - family-names: "Wang"
+    given-names: "Yilin"
 date-released: "2026-12-30"
