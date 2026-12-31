@@ -57,9 +57,9 @@ def test_schematic_macs_match_the_network():
 
 def test_shared_panels_plot_the_released_values():
     from figures import panels as P
-    from figures.style import plt
-    drawn = lambda ax: np.sort(np.concatenate([np.asarray(line.get_ydata(), float).ravel() for line in ax.lines if line.get_marker() not in (None, "None", "")]))
-    fig, axes = plt.subplots(1, 4)
+    from figures.style import STYLE, plt
+    drawn = lambda ax, along="y": np.sort(np.concatenate([np.asarray(getattr(line, f"get_{along}data")(), float).ravel() for line in ax.lines if line.get_marker() not in (None, "None", "")]))
+    fig, axes = plt.subplots(1, 6)
     d = P.table("validation/designs").query("precision == 'INT8'")
     P.rates(axes[0], d, "oof_f1", direct=False)
     np.testing.assert_allclose(drawn(axes[0]), np.sort(100 * d.oof_f1))
@@ -69,7 +69,14 @@ def test_shared_panels_plot_the_released_values():
     np.testing.assert_allclose(drawn(axes[2]), np.sort(100 * P.table("extensions/windows").query("precision == 'INT8'").f1))
     P.gain_by_activity(axes[3])
     a = P.table("extensions/gyroscope_activities")
-    np.testing.assert_allclose(drawn(axes[3]), np.sort(100 * a[a.rate_hz.isin([5, 10])].delta))
+    np.testing.assert_allclose(drawn(axes[3], "x"), np.sort(100 * a[a.rate_hz.isin([5, 10])].delta))
+    P.people(axes[4])
+    assert len(axes[4].collections[0].get_offsets()) == 51
+    with plt.rc_context(STYLE):
+        P.losses(axes[5])
+    shown = [t.get_text().replace("\N{MINUS SIGN}", "-") for t in axes[5].texts if t.get_text()[-1].isdigit()]
+    kinds = [P.disturbed(k).sort_values(["sensor", "rate_hz", "level"]).change for k in P.DISTURB]
+    np.testing.assert_allclose([float(v) for v in shown], 100 * np.concatenate(kinds), atol=0.0501)
     plt.close(fig)
 
 
