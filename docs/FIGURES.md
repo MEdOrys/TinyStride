@@ -54,7 +54,7 @@ Figures 1–10 come from the original single-split study. Figures 11–13 come f
 
 ![Five-fold validation](assets/validation.png)
 
-**11 · Unseen wearers.** Validation and test scores by fold, scores of 51 held-out participants, sampling-rate curves and activity scores. [Methods](../validation/README.md) · [Tables](../results/validation/)
+**11 · Unseen wearers.** Validation and test scores by fold, scores of 51 held-out participants (one dot each), sampling-rate curves and activity scores. [Methods](../validation/README.md) · [Tables](../results/validation/)
 
 ![Gyroscope](assets/gyroscope.png)
 
@@ -62,4 +62,4 @@ Figures 1–10 come from the original single-split study. Figures 11–13 come f
 
 ![Robustness](assets/robustness.png)
 
-**13 · Disturbed signals.** Macro F1 under simulated rotation, noise, offset, missing samples and timing error, and after retraining with other window lengths. [Methods](../extensions/README.md#how-robust-are-the-models) · [Tables](../results/extensions/)
+**13 · Disturbed signals.** Macro F1 under simulated rotation and noise, and after retraining with other window lengths. The table gives the change for all five disturbances. Bold values have a 95% interval that excludes zero. [Methods](../extensions/README.md#how-robust-are-the-models) · [Tables](../results/extensions/)
