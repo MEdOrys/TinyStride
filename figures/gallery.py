@@ -15,7 +15,7 @@ from scipy.signal import welch
 from src import preprocessing as pp
 from .panels import interval, key, name_ends, phone, point, rate_axis, rates as rate_panel, sure
 from .schematic import strip
-from .style import ABOVE, ACTIVITY, GREY, INK, PALE, RULE, SENSOR, STYLE, TEAL, heat, letter, plt, ygrid
+from .style import ABOVE, ACTIVITY, GREY, INK, PALE, RULE, SENSOR, STYLE, TEAL, heat, letter, plt, xgrid, ygrid
 
 ROOT = Path(__file__).resolve().parents[1]
 AXES = {"acc": ("#5e240a", "#b4501e", "#de9668"), "gyro": ("#232e57", "#4a5a8c", "#8f9dcb")}
@@ -111,7 +111,8 @@ def baseline(res, out):
     axs[1].xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:,.0f}"))
     axs[1].xaxis.set_minor_locator(NullLocator())
     axs[0].margins(x=0.08)
-    axs[0].grid(axis="x", color=RULE, lw=0.5)
+    for ax in axs:
+        xgrid(ax)
     letter(axs[0], "a", -0.345, 1.02)
     letter(axs[1], "b", -0.05, 1.02)
     save(fig, out, "fig4_baselines")
@@ -163,6 +164,7 @@ def quant(s, contrasts, out):
         axs[0].text(i, w / 2, f"{w:.1f}", ha="center", va="center", color="white", fontsize=7)
         axs[0].text(i, t + 0.3, f"{t:.1f}", ha="center", fontsize=7)
     axs[0].set(xticks=range(3), xticklabels=g.index, ylabel="Storage (KiB)", ylim=(0, 17))
+    ygrid(axs[0])
     axs[0].legend(ncols=2, **ABOVE)
     n = len(c) // 3  # rates per sensor
     y = np.arange(len(c)) + np.repeat(np.arange(3), n) * 0.7
@@ -174,6 +176,7 @@ def quant(s, contrasts, out):
         axs[1].text(-0.2, y[n * k:n * (k + 1)].mean(), lab, transform=axs[1].get_yaxis_transform(), color=col, weight="bold", ha="right", va="center", fontsize=7)
     axs[1].axvline(0, color=INK, lw=0.6, zorder=0)
     axs[1].set(yticks=y, yticklabels=[f"{k[1]} Hz" for k in c.key], xlabel="Change in macro F1, INT8 minus FP32 (pp)", ylim=(y[-1] + 0.7, -0.7))
+    xgrid(axs[1])
     letter(axs[0], "a", -0.16, 1.1)
     letter(axs[1], "b", -0.56, 1.1)
     save(fig, out, "fig7_quantization")

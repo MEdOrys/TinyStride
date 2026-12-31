@@ -2,6 +2,7 @@
 
 Teal, orange and indigo always name a sensor input. Activities have their own colours.
 Validation is an open mark and test a filled one. A gain is filled when its 95% interval excludes zero.
+Intervals are wide translucent bars, so several can overlap and stay readable.
 """
 
 import matplotlib
@@ -65,12 +66,32 @@ def scale():
     return plt.rcParams["font.size"] / STYLE["font.size"]
 
 
-def letter(ax, text, dx=-0.16, dy=1.1):
-    ax.text(dx, dy, text, fontsize=plt.rcParams["font.size"] + 1.5, weight="bold", transform=ax.transAxes)
+def letter(ax, text, dx=-0.16, dy=1.1, title=None):
+    """Bold panel letter, with an optional plain title that names what is shown."""
+    size = plt.rcParams["font.size"]
+    ax.text(dx, dy, text, fontsize=size + 1.5, weight="bold", transform=ax.transAxes)
+    if title:
+        ax.annotate(title, (dx, dy), (1.75 * size, 0), xycoords="axes fraction", textcoords="offset points", fontsize=size + 0.5)
 
 
 def ygrid(ax):
-    ax.grid(axis="y", color=RULE, lw=0.5)
+    """Light rules replace the vertical axis line."""
+    ax.grid(axis="y", color=RULE, lw=0.5 * scale())
+    ax.spines["left"].set_visible(False)
+    ax.tick_params(axis="y", length=0)
+
+
+def xgrid(ax):
+    """The same for panels with horizontal values."""
+    ax.grid(axis="x", color=RULE, lw=0.5 * scale())
+    ax.spines["left"].set_visible(False)
+    ax.tick_params(axis="y", length=0)
+
+
+def reads_white(color):
+    """Whether white is clearer than ink on this colour."""
+    r, g, b = (v / 12.92 if v <= 0.04 else ((v + 0.055) / 1.055) ** 2.4 for v in color[:3])
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.2
 
 
 def heat(ax, m, rows, cols, fmt="{:.0f}", cmap=None, vmin=0, vmax=100, size=None):
@@ -79,8 +100,7 @@ def heat(ax, m, rows, cols, fmt="{:.0f}", cmap=None, vmin=0, vmax=100, size=None
     im = ax.imshow(m, cmap=cmap, vmin=vmin, vmax=vmax, aspect="auto")
     for i in range(len(m)):
         for j in range(len(m[0])):
-            r, g, b = (v / 12.92 if v <= 0.04 else ((v + 0.055) / 1.055) ** 2.4 for v in cmap(im.norm(m[i][j]))[:3])
-            dark = 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.2
+            dark = reads_white(cmap(im.norm(m[i][j])))
             ax.text(j, i, fmt.format(m[i][j]), ha="center", va="center", color="white" if dark else INK,
                     fontsize=size or plt.rcParams["xtick.labelsize"])
     ax.set(xticks=range(len(cols)), xticklabels=cols, yticks=range(len(rows)), yticklabels=rows)
